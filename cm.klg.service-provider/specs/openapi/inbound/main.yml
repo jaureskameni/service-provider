@@ -5,7 +5,7 @@ info:
   description: "API for managing service provider"
   version: "0.0.1-SNAPSHOT"
 paths:
-  /service-provider:
+  /me/service-provider/request:
     post:
       tags:
       - "ServiceProvider"
@@ -18,7 +18,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ServiceProviderRegister"
+              $ref: "#/components/schemas/SubmitServiceProviderRequest"
       responses:
         "201":
           description: "Successful operation"
@@ -35,18 +35,49 @@ paths:
     get:
       tags:
       - "ServiceProvider"
-      summary: "Get All Service Provider"
-      description: "Get All Service Provider"
+      summary: "Get my service provider request"
+      operationId: "getMyServiceProviderRequest"
+      security:
+      - bearerAuth: []
+      responses:
+        "200":
+          description: "Current application state."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceProvider"
+        "404":
+          description: "No request exists for the authenticated user."
+    put:
+      tags:
+      - "ServiceProvider"
+      summary: "Update a rejected service provider request"
+      operationId: "updateMyServiceProviderRequest"
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServiceProviderRequest"
+      responses:
+        "204":
+          description: "Request updated and resubmitted."
+        "404":
+          description: "No request exists for the authenticated user."
+        "409":
+          description: "SERVICE_PROVIDER-409-004"
+  /service-providers:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "List service providers"
       operationId: "getAllServiceProvider"
       security:
       - oAuth:
         - "service-provider:read:all"
       parameters:
-      - name: "status"
-        in: "query"
-        required: false
-        schema:
-          $ref: "#/components/schemas/ServiceProviderStatus"
       - name: "page"
         in: "query"
         required: false
@@ -56,28 +87,135 @@ paths:
       - name: "limit"
         in: "query"
         required: true
-        description: "represents the number of service provider to fetch per page."
         schema:
           type: "integer"
           minimum: "10"
       responses:
         "200":
-          description: "Successful operation"
+          description: "Approved and banned provider profiles; pending and rejected\
+            \ requests are excluded."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceProviderPaginate"
         "400":
           description: "SERVICE_PROVIDER-400-001"
-  /service-provider/search:
+  /service-providers/request:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "List service provider requests"
+      operationId: "getServiceProviderRequests"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "page"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: "0"
+      - name: "limit"
+        in: "query"
+        required: true
+        schema:
+          type: "integer"
+          minimum: "10"
+      responses:
+        "200":
+          description: "Service provider requests."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceProviderPaginate"
+        "400":
+          description: "SERVICE_PROVIDER-400-001"
+  /service-provider/{serviceProviderId}/request:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Get a service provider request"
+      operationId: "getServiceProviderRequest"
+      security:
+      - oAuth:
+        - "service-provider:read"
+      parameters:
+      - name: "serviceProviderId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Service provider request details for admin review."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceProviderVerification"
+        "404":
+          description: "SERVICE-PROVIDER_404_002"
+  /service-provider/{serviceProviderId}/request/approve:
+    put:
+      tags:
+      - "ServiceProvider"
+      summary: "Approve a service provider request"
+      operationId: "approveServiceProviderRequest"
+      security:
+      - oAuth:
+        - "service-provider:approve"
+      parameters:
+      - name: "serviceProviderId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "204":
+          description: "Service provider status changed to APPROVED."
+        "404":
+          description: "SERVICE-PROVIDER_404_002"
+        "409":
+          description: "SERVICE_PROVIDER-409-004"
+  /service-provider/{serviceProviderId}/request/reject:
+    put:
+      tags:
+      - "ServiceProvider"
+      summary: "Reject a service provider request"
+      operationId: "rejectServiceProviderRequest"
+      security:
+      - oAuth:
+        - "service-provider:reject"
+      parameters:
+      - name: "serviceProviderId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectionReason"
+      responses:
+        "204":
+          description: "Service provider status changed to REJECTED."
+        "404":
+          description: "SERVICE-PROVIDER_404_002"
+        "409":
+          description: "SERVICE_PROVIDER-409-004"
+  /service-providers/search:
     get:
       tags:
       - "ServiceProvider"
       summary: "Search providers with location priority"
       description: "Search providers with location priority (Quarter > District >\
-        \ City). Phone number and email are omitted from search results; they are\
-        \ available on the provider detail only to an authenticated client of that\
-        \ provider."
+        \ City). Only APPROVED providers are returned. Phone number and email are\
+        \ omitted from public search and detail responses."
       operationId: "searchServiceProviders"
       parameters:
       - name: "serviceTypeId"
@@ -125,7 +263,7 @@ paths:
                 $ref: "#/components/schemas/ServiceProviderPaginate"
         "400":
           description: "SERVICE_PROVIDER-400-001"
-  /service-provider/{serviceProviderId}:
+  /service-providers/{serviceProviderId}/public:
     get:
       tags:
       - "ServiceProvider"
@@ -149,16 +287,15 @@ paths:
                 $ref: "#/components/schemas/ServiceProviderPublicProfile"
         "404":
           description: "SERVICE-PROVIDER_404_002"
-  /service-provider/{serviceProviderId}/approve:
-    put:
+  /service-providers/{serviceProviderId}:
+    get:
       tags:
       - "ServiceProvider"
-      summary: "Approve Service Provider Request"
-      description: "Approve Service Provider Request"
-      operationId: "ApproveServiceProvider"
+      summary: "Get service provider details for admin"
+      operationId: "getServiceProviderDetails"
       security:
       - oAuth:
-        - "service-provider:approve"
+        - "service-provider:read:all"
       parameters:
       - name: "serviceProviderId"
         in: "path"
@@ -167,110 +304,40 @@ paths:
           type: "string"
           format: "uuid"
       responses:
-        "204":
-          description: "Successful operation"
-        "404":
-          description: "SERVICE-PROVIDER_404_002"
-        "409":
-          description: "SERVICE_PROVIDER-409-004"
-  /service-provider/{serviceProviderId}/reject:
-    put:
-      tags:
-      - "ServiceProvider"
-      summary: "Reject Service Provider Request"
-      description: "Reject Service Provider Request"
-      operationId: "RejectServiceProvider"
-      security:
-      - oAuth:
-        - "service-provider:reject"
-      parameters:
-      - name: "serviceProviderId"
-        in: "path"
-        required: true
-        schema:
-          type: "string"
-          format: "uuid"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RejectionReason"
-      responses:
-        "204":
-          description: "Successful operation"
-        "404":
-          description: "SERVICE-PROVIDER_404_002"
-        "409":
-          description: "SERVICE_PROVIDER-409-004"
-  /me/service-provider:
-    get:
-      tags:
-      - "ServiceProvider"
-      summary: "Get my service provider application"
-      operationId: "getMyServiceProvider"
-      security:
-      - bearerAuth: []
-      responses:
         "200":
-          description: "Current workflow state (CNI references are never returned)."
+          description: "Service provider details."
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MyServiceProvider"
+                $ref: "#/components/schemas/ServiceProviderVerification"
         "404":
-          description: "No service provider exists for the authenticated user."
-    put:
-      tags:
-      - "ServiceProvider"
-      summary: "Update a rejected service provider application"
-      description: "Updates the rejected provider profile and identity documents,\
-        \ then returns the same ServiceProvider and IdentityVerification to PENDING.\
-        \ User account details remain managed by UAM."
-      operationId: "updateRejectedServiceProvider"
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ResubmitServiceProviderApplication"
-      responses:
-        "204":
-          description: "Application resubmitted"
-        "404":
-          description: "SERVICE-PROVIDER_404_001 if the mirrored user is missing;\
-            \ SERVICE-PROVIDER_404_002 if the provider is missing."
-        "409":
-          description: "SERVICE_PROVIDER-409-002 | SERVICE_PROVIDER-409-004 | SERVICE_PROVIDER-409-005"
-        "400":
-          description: "SERVICE_PROVIDER-400-003 | SERVICE_PROVIDER-400-005"
-  /me/service-provider/application-status:
-    get:
-      tags:
-      - "ServiceProvider"
-      summary: "Get my service provider application status"
-      description: "Always returns the application state. NOT_APPLIED means the user\
-        \ has never submitted an application."
-      operationId: "getMyServiceProviderApplicationStatus"
-      security:
-      - bearerAuth: []
-      responses:
-        "200":
-          description: "Application state for the authenticated user."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MyServiceProviderApplicationStatus"
+          description: "SERVICE-PROVIDER_404_002"
   /me/service-provider/profile:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Get my service provider profile"
+      operationId: "getMyServiceProviderProfile"
+      security:
+      - bearerAuth: []
+      responses:
+        "200":
+          description: "Current approved service provider profile."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceProvider"
+        "404":
+          description: "No approved service provider exists for the authenticated\
+            \ user."
+  /me/service-provider/profile-image:
     put:
       tags:
       - "ServiceProvider"
-      summary: "Update an approved service provider profile image"
-      description: "Submits a new profile image for an approved provider without changing\
-        \ IdentityVerification. The image remains pending admin review."
-      operationId: "updateApprovedServiceProvider"
+      summary: "Update my service provider profile image"
+      description: "Submits only a new profileImageId for an approved provider. The\
+        \ image remains pending admin review."
+      operationId: "updateMyServiceProviderProfileImage"
       security:
       - bearerAuth: []
       requestBody:
@@ -278,7 +345,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateApprovedServiceProviderProfile"
+              $ref: "#/components/schemas/UpdateServiceProviderProfileImage"
       responses:
         "204":
           description: "Profile updated"
@@ -286,29 +353,7 @@ paths:
           description: "SERVICE-PROVIDER_404_001"
         "409":
           description: "SERVICE_PROVIDER-409-004"
-  /me/service-provider/identity:
-    get:
-      tags:
-      - "ServiceProvider"
-      summary: "Get my rejected service provider identity documents"
-      description: "Returns CNI and profile photo references only while identity verification\
-        \ is REJECTED."
-      operationId: "MyServiceProviderIdentity"
-      security:
-      - bearerAuth: []
-      responses:
-        "200":
-          description: "Rejected identity documents for the authenticated provider."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RejectedServiceProviderIdentity"
-        "404":
-          description: "No service provider exists for the authenticated user."
-        "409":
-          description: "SERVICE_PROVIDER-409-004 when identity verification is not\
-            \ REJECTED."
-  /service-provider/{serviceProviderId}/verification:
+  /service-providers/{serviceProviderId}/verification:
     get:
       tags:
       - "ServiceProvider"
@@ -335,7 +380,53 @@ paths:
                 $ref: "#/components/schemas/ServiceProviderVerification"
         "404":
           description: "SERVICE-PROVIDER_404_002"
-  /service-provider/profile-image-reviews:
+  /service-providers/{serviceProviderId}/ban:
+    put:
+      tags:
+      - "ServiceProvider"
+      summary: "Ban a service provider"
+      operationId: "banServiceProvider"
+      security:
+      - oAuth:
+        - "service-provider:ban"
+      parameters:
+      - name: "serviceProviderId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "204":
+          description: "Service provider banned."
+        "404":
+          description: "SERVICE-PROVIDER_404_002"
+        "409":
+          description: "SERVICE_PROVIDER-409-004"
+  /service-providers/{serviceProviderId}/unban:
+    put:
+      tags:
+      - "ServiceProvider"
+      summary: "Unban a service provider"
+      operationId: "unbanServiceProvider"
+      security:
+      - oAuth:
+        - "service-provider:unban"
+      parameters:
+      - name: "serviceProviderId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "204":
+          description: "Service provider unbanned."
+        "404":
+          description: "SERVICE-PROVIDER_404_002"
+        "409":
+          description: "SERVICE_PROVIDER-409-004"
+  /service-providers/profile-image-reviews:
     get:
       tags:
       - "ServiceProvider"
@@ -369,7 +460,7 @@ paths:
                 $ref: "#/components/schemas/ProfileImageReviewPage"
         "400":
           description: "SERVICE_PROVIDER-400-001"
-  /service-provider/{serviceProviderId}/profile-image-review:
+  /service-providers/{serviceProviderId}/profile-image-review:
     get:
       tags:
       - "ServiceProvider"
@@ -400,7 +491,7 @@ paths:
         "409":
           description: "SERVICE_PROVIDER-409-004: service provider is not awaiting\
             \ photo review."
-  /service-provider/{serviceProviderId}/profile-image/approve:
+  /service-providers/{serviceProviderId}/profile-image/approve:
     put:
       tags:
       - "ServiceProvider"
@@ -423,7 +514,7 @@ paths:
         "409":
           description: "SERVICE_PROVIDER-409-004: no pending photo review or invalid\
             \ status."
-  /service-provider/{serviceProviderId}/profile-image/reject:
+  /service-providers/{serviceProviderId}/profile-image/reject:
     put:
       tags:
       - "ServiceProvider"
@@ -452,7 +543,7 @@ paths:
         "409":
           description: "SERVICE_PROVIDER-409-004: no pending photo review or invalid\
             \ status."
-  /service-provider/portfolio:
+  /service-providers/portfolio:
     post:
       tags:
       - "ServiceProvider"
@@ -490,7 +581,7 @@ paths:
                 type: "array"
                 items:
                   $ref: "#/components/schemas/PortfolioItem"
-  /service-provider/{serviceProviderId}/portfolio:
+  /service-providers/{serviceProviderId}/portfolio:
     get:
       tags:
       - "ServiceProvider"
@@ -513,7 +604,7 @@ paths:
                 type: "array"
                 items:
                   $ref: "#/components/schemas/PortfolioItem"
-  /service-provider/portfolio/{portfolioId}:
+  /service-providers/portfolio/{portfolioId}:
     put:
       tags:
       - "ServiceProvider"
@@ -562,7 +653,7 @@ paths:
           description: "SERVICE-PROVIDER_404_002 | SERVICE-PROVIDER_404_005"
         "409":
           description: "SERVICE_PROVIDER-409-004"
-  /service-provider/services:
+  /service-providers/services:
     get:
       tags:
       - "ServiceProvider"
@@ -601,7 +692,7 @@ paths:
           description: "SERVICE_PROVIDER-400-004"
         "409":
           description: "SERVICE_PROVIDER-409-003"
-  /service-provider/services/{serviceTypeId}:
+  /service-providers/services/{serviceTypeId}:
     delete:
       tags:
       - "ServiceProvider"
@@ -626,7 +717,7 @@ paths:
         "409":
           description: "SERVICE_PROVIDER-409-004: only approved providers can remove\
             \ a service."
-  /service-provider/{serviceProviderId}/services:
+  /service-providers/{serviceProviderId}/services:
     get:
       tags:
       - "ServiceProvider"
@@ -742,7 +833,7 @@ paths:
                     $ref: "#/components/schemas/ServiceCatalogItem"
 components:
   schemas:
-    ResubmitServiceProviderApplication:
+    UpdateServiceProviderRequest:
       type: "object"
       required:
       - "phoneNumber"
@@ -779,13 +870,11 @@ components:
           format: "uuid"
           description: "Used for face verification and becomes public after application\
             \ approval."
-    UpdateApprovedServiceProviderProfile:
+    UpdateServiceProviderProfileImage:
       type: "object"
       required:
       - "profileImageId"
-      description: "Updates an APPROVED provider without changing identity verification.\
-        \ Provider phone may differ from the user's Keycloak username phone. User\
-        \ account details are managed through UAM."
+      description: "Updates only the profile image of an APPROVED provider."
       properties:
         profileImageId:
           type: "string"
@@ -803,7 +892,7 @@ components:
       - "PHOTO_UNCLEAR"
       - "DOCUMENT_TAMPERED"
       - "PROFILE_IMAGE_UNCLEAR"
-    ServiceProviderRegister:
+    SubmitServiceProviderRequest:
       required:
       - "phoneNumber"
       - "city"
@@ -888,19 +977,6 @@ components:
           type: "array"
           items:
             $ref: "#/components/schemas/UserService"
-    MyServiceProviderApplicationStatus:
-      type: "object"
-      required:
-      - "state"
-      properties:
-        state:
-          type: "string"
-          description: "NOT_APPLIED, PENDING, APPROVED, or REJECTED."
-          enum:
-          - "NOT_APPLIED"
-          - "PENDING"
-          - "APPROVED"
-          - "REJECTED"
     ProfileImageReviewIdentityVerification:
       type: "object"
       description: "Private identity data for authorized admin review."
@@ -927,34 +1003,6 @@ components:
       - "PENDING"
       - "APPROVED"
       - "REJECTED"
-    RejectedServiceProviderIdentity:
-      type: "object"
-      required:
-      - "providerId"
-      - "cniRectoId"
-      - "cniVersoId"
-      - "profileImageId"
-      - "status"
-      - "rejectionReason"
-      properties:
-        providerId:
-          type: "string"
-          format: "uuid"
-        cniRectoId:
-          type: "string"
-          format: "uuid"
-        cniVersoId:
-          type: "string"
-          format: "uuid"
-        profileImageId:
-          type: "string"
-          format: "uuid"
-        status:
-          type: "string"
-          enum:
-          - "REJECTED"
-        rejectionReason:
-          $ref: "#/components/schemas/RejectionReason"
     ServiceProviderVerification:
       x-class-extra-annotation: "@JsonInclude(JsonInclude.Include.NON_NULL)"
       type: "object"
@@ -1264,6 +1312,7 @@ components:
       - "quarter"
       - "profileImageId"
       - "createdAt"
+      - "status"
       type: "object"
       properties:
         id:
@@ -1296,6 +1345,8 @@ components:
         profileImageId:
           type: "string"
           format: "uuid"
+        status:
+          $ref: "#/components/schemas/ServiceProviderStatus"
     UserService:
       type: "object"
       required:
@@ -1372,6 +1423,7 @@ components:
       - "PENDING"
       - "APPROVED"
       - "REJECTED"
+      - "BANNED"
     ServiceCatalogItem:
       type: "object"
       properties:

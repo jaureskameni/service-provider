@@ -83,8 +83,8 @@ class UpdateServiceProviderUseCasesTest {
     return new ResubmitRejectedServiceProviderUseCase(serviceProviderRepository, userRepository);
   }
 
-  private UpdateApprovedServiceProviderUseCase approvedUseCase() {
-    return new UpdateApprovedServiceProviderUseCase(serviceProviderRepository);
+  private UpdateServiceProviderProfileImageUseCase approvedUseCase() {
+    return new UpdateServiceProviderProfileImageUseCase(serviceProviderRepository);
   }
 
   private ServiceProvider newProvider() {
@@ -108,8 +108,8 @@ class UpdateServiceProviderUseCasesTest {
         ProfileImageMediaId.from(UUID.randomUUID()));
   }
 
-  private UpdateApprovedServiceProviderUseCase.Command approvedCommand(UserId userId) {
-    return new UpdateApprovedServiceProviderUseCase.Command(
+  private UpdateServiceProviderProfileImageUseCase.Command approvedCommand(UserId userId) {
+    return new UpdateServiceProviderProfileImageUseCase.Command(
         userId, ProfileImageMediaId.from(UUID.randomUUID()));
   }
 

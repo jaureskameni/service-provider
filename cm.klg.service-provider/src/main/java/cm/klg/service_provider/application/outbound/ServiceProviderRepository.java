@@ -3,7 +3,6 @@ package cm.klg.service_provider.application.outbound;
 import cm.klg.service_provider.application.views.PortfolioView;
 import cm.klg.service_provider.application.views.ServiceProviderViews;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ProfileImageReviewSummaryView;
-import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderIdentityView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderVerificationView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView1;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView3;
@@ -21,15 +20,12 @@ import cm.klg.service_provider.domain.service_provider.UserDistrictId;
 import cm.klg.service_provider.domain.service_provider.UserQuarterId;
 import cm.klg.service_provider.domain.service_type.ServiceTypeId;
 import java.util.List;
-import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 public interface ServiceProviderRepository {
   void insert(ServiceProvider serviceProvider);
 
   boolean existsByUserId(UserId userId);
-
-  Optional<ServiceProviderStatus> findStatusByUserId(UserId userId);
 
   boolean existsByPhoneNumber(PhoneNumber phoneNumber);
 
@@ -41,7 +37,7 @@ public interface ServiceProviderRepository {
 
   void update(ServiceProvider serviceProvider);
 
-  PageData<ServiceProviderView1> loadAllAsView(PaginationFetchRequest pagination);
+  PageData<ServiceProviderView1> loadAllProvidersAsView(PaginationFetchRequest pagination);
 
   PageData<ServiceProviderView1> loadAllByStatusAsView(
       ServiceProviderStatus serviceProviderStatus, PaginationFetchRequest pagination);
@@ -58,9 +54,6 @@ public interface ServiceProviderRepository {
       throws ServiceProviderNotFoundException;
 
   ServiceProviderViews.ServiceProviderView2 loadAsView2ByUserId(UserId userId)
-      throws ServiceProviderNotFoundException;
-
-  ServiceProviderIdentityView loadIdentityVerificationByUserId(UserId userId)
       throws ServiceProviderNotFoundException;
 
   ServiceProviderVerificationView loadForVerification(ServiceProviderId serviceProviderId)

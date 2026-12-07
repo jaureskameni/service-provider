@@ -17,7 +17,9 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
   private static final String SERVICE_PROVIDER_ID_PATH =
-      "/service-provider/{serviceProviderId:%s}".formatted(REGEX_UUID_WITH_DELIMITER);
+      "/service-providers/{serviceProviderId:%s}".formatted(REGEX_UUID_WITH_DELIMITER);
+  private static final String SERVICE_PROVIDER_REQUEST_ID_PATH =
+      "/service-provider/{serviceProviderId:%s}/request".formatted(REGEX_UUID_WITH_DELIMITER);
 
   private final KeycloakJwtConverter keycloakJwtConverter;
 
@@ -26,8 +28,8 @@ public class SecurityConfig {
   public SecurityFilterChain publicEndpoints(HttpSecurity http) throws Exception {
     return http.securityMatcher(
             "/service-catalog",
-            "/service-provider/search",
-            SERVICE_PROVIDER_ID_PATH,
+            "/service-providers/search",
+            SERVICE_PROVIDER_ID_PATH + "/public",
             SERVICE_PROVIDER_ID_PATH + "/portfolio",
             SERVICE_PROVIDER_ID_PATH + "/services")
         .csrf(AbstractHttpConfigurer::disable)
@@ -36,8 +38,8 @@ public class SecurityConfig {
                 auth.requestMatchers(
                         HttpMethod.GET,
                         "/service-catalog",
-                        "/service-provider/search",
-                        SERVICE_PROVIDER_ID_PATH,
+                        "/service-providers/search",
+                        SERVICE_PROVIDER_ID_PATH + "/public",
                         SERVICE_PROVIDER_ID_PATH + "/portfolio",
                         SERVICE_PROVIDER_ID_PATH + "/services")
                     .permitAll()
@@ -52,32 +54,31 @@ public class SecurityConfig {
     return http.csrf(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(
             auth ->
-                auth.requestMatchers(HttpMethod.POST, "/service-provider")
+                auth.requestMatchers(HttpMethod.POST, "/me/service-provider/request")
                     .authenticated()
                     .requestMatchers(
                         HttpMethod.GET,
-                        "/me/service-provider",
-                        "/me/service-provider/identity",
-                        "/me/service-provider/application-status")
+                        "/me/service-provider/request",
+                        "/me/service-provider/profile")
                     .authenticated()
                     .requestMatchers(
                         HttpMethod.PUT,
-                        "/me/service-provider/application",
-                        "/me/service-provider/profile")
+                        "/me/service-provider/request",
+                        "/me/service-provider/profile-image")
                     .authenticated()
-                    .requestMatchers(HttpMethod.POST, "/service-provider/services")
+                    .requestMatchers(HttpMethod.POST, "/service-providers/services")
                     .authenticated()
-                    .requestMatchers(HttpMethod.POST, "/service-provider/portfolio")
+                    .requestMatchers(HttpMethod.POST, "/service-providers/portfolio")
                     .authenticated()
-                    .requestMatchers(HttpMethod.GET, "/service-provider/portfolio")
+                    .requestMatchers(HttpMethod.GET, "/service-providers/portfolio")
                     .authenticated()
-                    .requestMatchers(HttpMethod.PUT, "/service-provider/portfolio/*")
+                    .requestMatchers(HttpMethod.PUT, "/service-providers/portfolio/*")
                     .authenticated()
-                    .requestMatchers(HttpMethod.DELETE, "/service-provider/portfolio/*")
+                    .requestMatchers(HttpMethod.DELETE, "/service-providers/portfolio/*")
                     .authenticated()
-                    .requestMatchers(HttpMethod.GET, "/service-provider/services")
+                    .requestMatchers(HttpMethod.GET, "/service-providers/services")
                     .authenticated()
-                    .requestMatchers(HttpMethod.DELETE, "/service-provider/services/*")
+                    .requestMatchers(HttpMethod.DELETE, "/service-providers/services/*")
                     .authenticated()
                     .requestMatchers(HttpMethod.GET, "/me/favorites/service-providers")
                     .authenticated()
@@ -85,19 +86,29 @@ public class SecurityConfig {
                     .authenticated()
                     .requestMatchers(HttpMethod.DELETE, "/me/favorites/service-providers/*")
                     .authenticated()
-                    .requestMatchers(HttpMethod.GET, "/service-provider")
+                    .requestMatchers(HttpMethod.GET, "/service-providers")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
-                    .requestMatchers(HttpMethod.GET, "/service-provider/profile-image-reviews")
+                    .requestMatchers(HttpMethod.GET, "/service-providers/request")
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
+                    .requestMatchers(HttpMethod.GET, SERVICE_PROVIDER_REQUEST_ID_PATH)
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_VERIFY)
+                    .requestMatchers(HttpMethod.GET, "/service-providers/profile-image-reviews")
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
+                    .requestMatchers(HttpMethod.GET, SERVICE_PROVIDER_ID_PATH)
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
                     .requestMatchers(
                         HttpMethod.GET, SERVICE_PROVIDER_ID_PATH + "/profile-image-review")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
                     .requestMatchers(HttpMethod.GET, SERVICE_PROVIDER_ID_PATH + "/verification")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_VERIFY)
-                    .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_ID_PATH + "/approve")
+                    .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_REQUEST_ID_PATH + "/approve")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_APPROVE)
-                    .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_ID_PATH + "/reject")
+                    .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_REQUEST_ID_PATH + "/reject")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_REJECT)
+                    .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_ID_PATH + "/ban")
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_REJECT)
+                    .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_ID_PATH + "/unban")
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_APPROVE)
                     .requestMatchers(
                         HttpMethod.PUT, SERVICE_PROVIDER_ID_PATH + "/profile-image/approve")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_APPROVE)

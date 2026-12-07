@@ -2,9 +2,11 @@ package cm.klg.service_provider.domain.service_provider;
 
 import cm.klg.service_provider.domain.UserId;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderApprovedEvent;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderBannedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageApprovedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageRejectedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderRejectedEvent;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderUnbannedEvent;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -27,6 +29,18 @@ public final class ServiceProviderEventFactory {
         Objects.requireNonNull(provider.getRejectedBy()),
         Objects.requireNonNull(provider.getIdentityVerification().getRejectionReason()),
         LocalDateTime.now());
+  }
+
+  public static ServiceProviderBannedEvent serviceProviderBanned(
+      ServiceProvider provider, UserId bannedBy) {
+    return new ServiceProviderBannedEvent(
+        provider.getId(), provider.getUserId(), bannedBy, LocalDateTime.now());
+  }
+
+  public static ServiceProviderUnbannedEvent serviceProviderUnbanned(
+      ServiceProvider provider, UserId unbannedBy) {
+    return new ServiceProviderUnbannedEvent(
+        provider.getId(), provider.getUserId(), unbannedBy, LocalDateTime.now());
   }
 
   public static ServiceProviderProfileImageApprovedEvent serviceProviderProfileImageApproved(

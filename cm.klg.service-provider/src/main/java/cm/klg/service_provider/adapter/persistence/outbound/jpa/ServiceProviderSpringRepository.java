@@ -15,9 +15,6 @@ public interface ServiceProviderSpringRepository
     extends JpaRepository<@NonNull ServiceProviderJpa, @NonNull UUID> {
   boolean existsByUserId(UUID userId);
 
-  @Query("SELECT s.status FROM ServiceProviderJpa s WHERE s.userId = :userId")
-  Optional<String> findStatusByUserId(@Param("userId") UUID userId);
-
   boolean existsByPhoneNumber(PhoneNumberJpa phoneNumberJpa);
 
   boolean existsByPhoneNumberAndUserIdNot(PhoneNumberJpa phoneNumberJpa, UUID userId);
@@ -48,9 +45,9 @@ public interface ServiceProviderSpringRepository
       @Param("userId") UUID userId);
 
   @Query(
-      value = "SELECT s FROM ServiceProviderJpa s ORDER BY s.createdAt DESC",
+      value = "SELECT s FROM ServiceProviderJpa s" + " ORDER BY s.createdAt DESC",
       countQuery = "SELECT COUNT(s) FROM ServiceProviderJpa s")
-  Page<@NonNull ServiceProviderJpa> findAllAsView(Pageable pageable);
+  Page<@NonNull ServiceProviderJpa> findAllProvidersAsView(Pageable pageable);
 
   @Query(
       value =
@@ -121,12 +118,6 @@ public interface ServiceProviderSpringRepository
           + " WHERE s.id = :serviceProviderId")
   Optional<@NonNull ServiceProviderJpa> findForVerificationById(
       @Param("serviceProviderId") UUID serviceProviderId);
-
-  @Query(
-      "SELECT s FROM ServiceProviderJpa s LEFT JOIN FETCH s.identityVerification"
-          + " WHERE s.userId = :userId")
-  Optional<@NonNull ServiceProviderJpa> findIdentityVerificationByUserId(
-      @Param("userId") UUID userId);
 
   @Query(
       "SELECT s FROM ServiceProviderJpa s LEFT JOIN FETCH s.identityVerification"

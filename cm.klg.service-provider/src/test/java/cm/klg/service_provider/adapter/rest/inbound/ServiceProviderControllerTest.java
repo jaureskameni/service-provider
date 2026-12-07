@@ -11,15 +11,13 @@ import cm.klg.common.base.transaction.UseCaseExecutor;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfolioItemRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreateProviderServiceDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreationResponseDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderApplicationStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PhoneNumberDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PortfolioItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRegisterDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceTypeDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UserServiceDTO;
 import cm.klg.service_provider.application.usecase.AddNewServiceUseCase;
 import cm.klg.service_provider.application.usecase.AddPortfolioItemUseCase;
@@ -29,7 +27,6 @@ import cm.klg.service_provider.application.usecase.DeletePortfolioItemUseCase;
 import cm.klg.service_provider.application.usecase.GetAllMyPortfolioUseCase;
 import cm.klg.service_provider.application.usecase.GetAllMyServicesUseCase;
 import cm.klg.service_provider.application.usecase.GetAllServiceProviderUseCase;
-import cm.klg.service_provider.application.usecase.GetMyServiceProviderApplicationStatusUseCase;
 import cm.klg.service_provider.application.usecase.GetProviderPortfolioUseCase;
 import cm.klg.service_provider.application.usecase.GetProviderServicesUseCase;
 import cm.klg.service_provider.application.usecase.GetServiceProviderByIdUseCase;
@@ -54,7 +51,6 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
@@ -88,16 +84,13 @@ class ServiceProviderControllerTest {
   @Mock private GetAllMyServicesUseCase getAllMyServicesUseCase;
   @Mock private GetProviderServicesUseCase getProviderServicesUseCase;
 
-  @Mock
-  private GetMyServiceProviderApplicationStatusUseCase getMyServiceProviderApplicationStatusUseCase;
-
   @InjectMocks private ServiceProviderController objectUnderTest;
 
   @Test
   void becomeServiceProvider_shouldReturnCreated_whenSuccessful() {
     // Given
     var providerRegisterDTO =
-        new ServiceProviderRegisterDTO()
+        new SubmitServiceProviderRequestDTO()
             .city(UUID.randomUUID())
             .district(UUID.randomUUID())
             .quarter(UUID.randomUUID())
@@ -122,7 +115,7 @@ class ServiceProviderControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(providerRegisterDTO)
                 .when()
-                        .post("/service-provider")
+                .post("/me/service-provider/request")
                 .then()
                         .statusCode(HttpStatus.CREATED.value())
                         .extract()
@@ -130,39 +123,6 @@ class ServiceProviderControllerTest {
         // spotless:on
     // Then
     assertThat(result.getNewId()).isEqualTo(serviceProviderId.value());
-  }
-
-  @Test
-  void getMyServiceProviderApplicationStatus_shouldReturnNotApplied_whenNoApplicationExists() {
-    UUID userId = UUID.randomUUID();
-    var jwtAuth = mock(JwtAuthenticationToken.class);
-    Map<String, Object> attrs = new HashMap<>();
-    attrs.put(JwtClaimNames.SUB, userId.toString());
-    when(jwtAuth.getTokenAttributes()).thenReturn(attrs);
-    SecurityContextHolder.getContext().setAuthentication(jwtAuth);
-
-    when(useCaseExecutor.executeQuery(any()))
-        .thenAnswer(invocation -> invocation.<Supplier<?>>getArgument(0).get());
-    when(getMyServiceProviderApplicationStatusUseCase.execute(new UserId(userId)))
-        .thenReturn(Optional.empty());
-    when(restMapper.toMyServiceProviderApplicationStatusDTO(Optional.empty()))
-        .thenReturn(
-            new MyServiceProviderApplicationStatusDTO()
-                .state(MyServiceProviderApplicationStatusDTO.StateEnum.NOT_APPLIED));
-
-    var result =
-        given()
-            .standaloneSetup(objectUnderTest)
-            .when()
-            .get("/me/service-provider/application-status")
-            .then()
-            .statusCode(HttpStatus.OK.value())
-            .extract()
-            .as(MyServiceProviderApplicationStatusDTO.class);
-
-    assertThat(result.getState())
-        .isEqualTo(MyServiceProviderApplicationStatusDTO.StateEnum.NOT_APPLIED);
-    verify(getMyServiceProviderApplicationStatusUseCase).execute(new UserId(userId));
   }
 
   @Test
@@ -209,7 +169,7 @@ class ServiceProviderControllerTest {
                 .queryParam("page", "0")
                 .queryParam("limit", "10")
         .when()
-                .get("/service-provider/search")
+                .get("/service-providers/search")
         .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -237,7 +197,7 @@ class ServiceProviderControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .body(reasonDTO)
     .when()
-            .put("/service-provider/{serviceProviderId}/reject", spId)
+            .put("/service-provider/{serviceProviderId}/request/reject", spId)
     .then()
             .statusCode(HttpStatus.NO_CONTENT.value());
     // spotless:on
@@ -261,7 +221,7 @@ class ServiceProviderControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .body(serviceTypeDTO)
     .when()
-            .post("/service-provider/services")
+            .post("/service-providers/services")
         .then()
             .statusCode(HttpStatus.CREATED.value());
     // spotless:on
@@ -285,7 +245,7 @@ class ServiceProviderControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .body(dto)
     .when()
-            .post("/service-provider/portfolio")
+            .post("/service-providers/portfolio")
     .then()
             .statusCode(HttpStatus.NO_CONTENT.value());
     // spotless:on
@@ -303,7 +263,7 @@ class ServiceProviderControllerTest {
     given()
             .standaloneSetup(objectUnderTest)
     .when()
-            .put("/service-provider/{serviceProviderId}/approve", spId)
+            .put("/service-provider/{serviceProviderId}/request/approve", spId)
     .then()
             .statusCode(HttpStatus.NO_CONTENT.value());
     // spotless:on
@@ -337,12 +297,11 @@ class ServiceProviderControllerTest {
             .count(1L)
             .serviceProvider(List.of(new ServiceProviderDTO().id(view.id())));
 
-    var command = new GetAllServiceProviderUseCase.Command(ServiceProviderStatus.APPROVED, 10, 0);
+    var command = new GetAllServiceProviderUseCase.Command(10, 0);
 
     when(useCaseExecutor.executeQuery(any()))
         .thenAnswer(invocation -> invocation.<Supplier<?>>getArgument(0).get());
-    when(restMapper.toGetAllServiceProviderCommand(10, ServiceProviderStatusDTO.APPROVED, 0))
-        .thenReturn(command);
+    when(restMapper.toGetAllServiceProviderCommand(10, 0)).thenReturn(command);
     when(getAllServiceProviderUseCase.execute(command)).thenReturn(useCaseResponse);
     when(restMapper.toServiceProviderPaginateDTO(useCaseResponse)).thenReturn(paginateDTO);
 
@@ -352,10 +311,9 @@ class ServiceProviderControllerTest {
         given()
                 .standaloneSetup(objectUnderTest)
                 .queryParam("limit", "10")
-                .queryParam("status", "APPROVED")
                 .queryParam("page", "0")
         .when()
-                .get("/service-provider")
+                .get("/service-providers")
         .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -409,7 +367,7 @@ class ServiceProviderControllerTest {
         given()
                 .standaloneSetup(objectUnderTest)
         .when()
-                .get("/service-provider/{serviceProviderId}", spId)
+                .get("/service-providers/{serviceProviderId}/public", spId)
         .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -436,7 +394,7 @@ class ServiceProviderControllerTest {
         .contentType(MediaType.APPLICATION_JSON)
         .body(request)
         .when()
-        .put("/service-provider/portfolio/{portfolioId}", portfolioId)
+        .put("/service-providers/portfolio/{portfolioId}", portfolioId)
         .then()
         .statusCode(HttpStatus.NO_CONTENT.value());
 
@@ -450,7 +408,7 @@ class ServiceProviderControllerTest {
     given()
         .standaloneSetup(objectUnderTest)
         .when()
-        .delete("/service-provider/portfolio/{portfolioId}", portfolioId)
+        .delete("/service-providers/portfolio/{portfolioId}", portfolioId)
         .then()
         .statusCode(HttpStatus.NO_CONTENT.value());
 
@@ -465,7 +423,7 @@ class ServiceProviderControllerTest {
     given()
         .standaloneSetup(objectUnderTest)
         .when()
-        .get("/service-provider/services")
+        .get("/service-providers/services")
         .then()
         .statusCode(HttpStatus.OK.value());
   }
@@ -483,7 +441,7 @@ class ServiceProviderControllerTest {
     given()
         .standaloneSetup(objectUnderTest)
         .when()
-        .get("/service-provider/{providerId}/services", providerId)
+        .get("/service-providers/{providerId}/services", providerId)
         .then()
         .statusCode(HttpStatus.OK.value());
 
@@ -519,7 +477,7 @@ class ServiceProviderControllerTest {
         given()
                 .standaloneSetup(objectUnderTest)
         .when()
-                .get("/service-provider/portfolio")
+                .get("/service-providers/portfolio")
         .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -556,7 +514,7 @@ class ServiceProviderControllerTest {
         given()
                 .standaloneSetup(objectUnderTest)
         .when()
-                .get("/service-provider/portfolio")
+                .get("/service-providers/portfolio")
         .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -591,7 +549,7 @@ class ServiceProviderControllerTest {
         given()
                 .standaloneSetup(objectUnderTest)
         .when()
-                .get("/service-provider/{serviceProviderId}/portfolio", providerId)
+                .get("/service-providers/{serviceProviderId}/portfolio", providerId)
         .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -621,7 +579,7 @@ class ServiceProviderControllerTest {
         given()
                 .standaloneSetup(objectUnderTest)
         .when()
-                .get("/service-provider/{serviceProviderId}/portfolio", providerId)
+                .get("/service-providers/{serviceProviderId}/portfolio", providerId)
         .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()

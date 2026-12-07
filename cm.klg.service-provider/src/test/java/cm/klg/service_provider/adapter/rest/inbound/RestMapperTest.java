@@ -8,9 +8,10 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PhoneNumberDTO
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewQueueItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceCatalogItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRegisterDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceTypeDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UserServiceDTO;
 import cm.klg.service_provider.application.usecase.BecomeServiceProviderUseCase.BecomeServiceProviderCommand;
 import cm.klg.service_provider.application.usecase.SearchServiceProviderUseCase;
@@ -128,8 +129,8 @@ class RestMapperTest {
     int yearOfExperience = 5;
     UUID documentId = UUID.randomUUID();
 
-    ServiceProviderRegisterDTO serviceProviderRegisterDTO =
-        new ServiceProviderRegisterDTO()
+    SubmitServiceProviderRequestDTO serviceProviderRegisterDTO =
+        new SubmitServiceProviderRequestDTO()
             .city(cityId)
             .district(districtId)
             .quarter(quarterId)
@@ -159,6 +160,30 @@ class RestMapperTest {
     assertThat(command.initialService().serviceTypeId().value()).isEqualTo(serviceTypeId);
     assertThat(command.initialService().yearOfExperience().value()).isEqualTo(yearOfExperience);
     assertThat(command.initialService().document().value()).isEqualTo(documentId);
+  }
+
+  @Test
+  void toPaginationFetchRequest_shouldApplyDefaultsAndKeepProvidedValues() {
+    var defaultPagination = objectUnderTest.toPaginationFetchRequest(null, null);
+    var explicitPagination = objectUnderTest.toPaginationFetchRequest(40, 3);
+
+    assertThat(defaultPagination)
+        .isEqualTo(new cm.klg.service_provider.domain.common.PaginationFetchRequest(20, 0));
+    assertThat(explicitPagination)
+        .isEqualTo(new cm.klg.service_provider.domain.common.PaginationFetchRequest(40, 3));
+  }
+
+  @Test
+  void toUpdateServiceProviderProfileImageCommand_shouldMapOnlyImageIdAndUserId() {
+    UUID userId = UUID.randomUUID();
+    UUID imageId = UUID.randomUUID();
+
+    var command =
+        objectUnderTest.toUpdateServiceProviderProfileImageCommand(
+            new UpdateServiceProviderProfileImageDTO().profileImageId(imageId), userId);
+
+    assertThat(command.userId().value()).isEqualTo(userId);
+    assertThat(command.profileImageId().value()).isEqualTo(imageId);
   }
 
   @Test

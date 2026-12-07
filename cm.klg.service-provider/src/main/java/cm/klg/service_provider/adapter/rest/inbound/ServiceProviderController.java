@@ -9,45 +9,45 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.api.ServiceProvide
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfolioItemRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreateProviderServiceDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreationResponseDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderApplicationStatusDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PortfolioItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewPageDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.RejectedServiceProviderIdentityDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ResubmitServiceProviderApplicationDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRegisterDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateApprovedServiceProviderProfileDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UserServiceDTO;
 import cm.klg.service_provider.application.usecase.AddNewServiceUseCase;
 import cm.klg.service_provider.application.usecase.AddPortfolioItemUseCase;
 import cm.klg.service_provider.application.usecase.ApproveProfileImageUseCase;
 import cm.klg.service_provider.application.usecase.ApproveServiceProviderRequestUseCase;
+import cm.klg.service_provider.application.usecase.BanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.BecomeServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.DeletePortfolioItemUseCase;
 import cm.klg.service_provider.application.usecase.DeleteProviderServiceUseCase;
 import cm.klg.service_provider.application.usecase.GetAllMyPortfolioUseCase;
 import cm.klg.service_provider.application.usecase.GetAllMyServicesUseCase;
 import cm.klg.service_provider.application.usecase.GetAllServiceProviderUseCase;
-import cm.klg.service_provider.application.usecase.GetMyServiceProviderApplicationStatusUseCase;
-import cm.klg.service_provider.application.usecase.GetMyServiceProviderIdentityUseCase;
+import cm.klg.service_provider.application.usecase.GetMyServiceProviderRequestUseCase;
 import cm.klg.service_provider.application.usecase.GetMyServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.GetProfileImageReviewUseCase;
 import cm.klg.service_provider.application.usecase.GetProfileImageReviewsUseCase;
 import cm.klg.service_provider.application.usecase.GetProviderPortfolioUseCase;
 import cm.klg.service_provider.application.usecase.GetProviderServicesUseCase;
 import cm.klg.service_provider.application.usecase.GetServiceProviderByIdUseCase;
+import cm.klg.service_provider.application.usecase.GetServiceProviderRequestDetailsUseCase;
+import cm.klg.service_provider.application.usecase.GetServiceProviderRequestsUseCase;
 import cm.klg.service_provider.application.usecase.GetServiceProviderVerificationUseCase;
 import cm.klg.service_provider.application.usecase.RejectProfileImageUseCase;
 import cm.klg.service_provider.application.usecase.RejectServiceProviderRequestUseCase;
 import cm.klg.service_provider.application.usecase.ResubmitRejectedServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.SearchServiceProviderUseCase;
-import cm.klg.service_provider.application.usecase.UpdateApprovedServiceProviderUseCase;
+import cm.klg.service_provider.application.usecase.UnbanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.UpdatePortfolioItemUseCase;
+import cm.klg.service_provider.application.usecase.UpdateServiceProviderProfileImageUseCase;
 import cm.klg.service_provider.domain.UserId;
 import cm.klg.service_provider.domain.service_provider.PortfolioItemId;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
@@ -78,17 +78,19 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   private final GetAllMyServicesUseCase getAllMyServicesUseCase;
   private final GetProviderServicesUseCase getProviderServicesUseCase;
   private final GetMyServiceProviderUseCase getMyServiceProviderUseCase;
-  private final GetMyServiceProviderApplicationStatusUseCase
-      getMyServiceProviderApplicationStatusUseCase;
-  private final GetMyServiceProviderIdentityUseCase getMyServiceProviderIdentityUseCase;
+  private final GetMyServiceProviderRequestUseCase getMyServiceProviderRequestUseCase;
+  private final GetServiceProviderRequestsUseCase getServiceProviderRequestsUseCase;
+  private final GetServiceProviderRequestDetailsUseCase getServiceProviderRequestDetailsUseCase;
   private final GetServiceProviderVerificationUseCase getServiceProviderVerificationUseCase;
   private final GetProfileImageReviewsUseCase getProfileImageReviewsUseCase;
   private final GetProfileImageReviewUseCase getProfileImageReviewUseCase;
   private final ResubmitRejectedServiceProviderUseCase resubmitRejectedServiceProviderUseCase;
-  private final UpdateApprovedServiceProviderUseCase updateApprovedServiceProviderUseCase;
+  private final UpdateServiceProviderProfileImageUseCase updateServiceProviderProfileImageUseCase;
   private final ApproveProfileImageUseCase approveProfileImageUseCase;
   private final RejectProfileImageUseCase rejectProfileImageUseCase;
   private final DeleteProviderServiceUseCase deleteProviderServiceUseCase;
+  private final BanServiceProviderUseCase banServiceProviderUseCase;
+  private final UnbanServiceProviderUseCase unbanServiceProviderUseCase;
 
   @Override
   public ResponseEntity<Void> addNewService(CreateProviderServiceDTO serviceTypeDTO) {
@@ -131,22 +133,21 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
-  public ResponseEntity<Void> approveServiceProvider(UUID serviceProviderId) {
+  public ResponseEntity<Void> approveServiceProviderRequest(UUID requestId) {
     useCaseExecutor.runCommand(
         () ->
             approveServiceProviderRequestUseCase.execute(
-                new UserId(getCurrentUserId()), new ServiceProviderId(serviceProviderId)));
+                new UserId(getCurrentUserId()), ServiceProviderId.from(requestId)));
     return ResponseEntity.noContent().build();
   }
 
   @Override
-  public ResponseEntity<Void> rejectServiceProvider(
-      UUID serviceProviderId, String rejectionReason) {
+  public ResponseEntity<Void> rejectServiceProviderRequest(UUID requestId, String rejectionReason) {
     useCaseExecutor.runCommand(
         () ->
             rejectServiceProviderRequestUseCase.execute(
                 new UserId(getCurrentUserId()),
-                new ServiceProviderId(serviceProviderId),
+                ServiceProviderId.from(requestId),
                 restMapper.toRejectionReason(rejectionReason)));
     return ResponseEntity.noContent().build();
   }
@@ -170,7 +171,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
 
   @Override
   public ResponseEntity<CreationResponseDTO> becomeServiceProvider(
-      ServiceProviderRegisterDTO serviceProviderRegisterDTO) {
+      SubmitServiceProviderRequestDTO serviceProviderRegisterDTO) {
     ServiceProviderId result =
         useCaseExecutor.executeCommand(
             () ->
@@ -224,30 +225,19 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
-  public ResponseEntity<MyServiceProviderDTO> getMyServiceProvider() {
+  public ResponseEntity<ServiceProviderDTO> getMyServiceProviderRequest() {
     var providerView =
         useCaseExecutor.executeQuery(
-            () -> getMyServiceProviderUseCase.execute(UserId.from(getCurrentUserId())));
+            () -> getMyServiceProviderRequestUseCase.execute(UserId.from(getCurrentUserId())));
     return ResponseEntity.ok(restMapper.toMyServiceProviderDTO(providerView));
   }
 
   @Override
-  public ResponseEntity<MyServiceProviderApplicationStatusDTO>
-      getMyServiceProviderApplicationStatus() {
-    var status =
+  public ResponseEntity<ServiceProviderDTO> getMyServiceProviderProfile() {
+    var provider =
         useCaseExecutor.executeQuery(
-            () ->
-                getMyServiceProviderApplicationStatusUseCase.execute(
-                    UserId.from(getCurrentUserId())));
-    return ResponseEntity.ok(restMapper.toMyServiceProviderApplicationStatusDTO(status));
-  }
-
-  @Override
-  public ResponseEntity<RejectedServiceProviderIdentityDTO> myServiceProviderIdentity() {
-    var identity =
-        useCaseExecutor.executeQuery(
-            () -> getMyServiceProviderIdentityUseCase.execute(UserId.from(getCurrentUserId())));
-    return ResponseEntity.ok(restMapper.toRejectedServiceProviderIdentityDTO(identity));
+            () -> getMyServiceProviderUseCase.execute(UserId.from(getCurrentUserId())));
+    return ResponseEntity.ok(restMapper.toMyServiceProviderDTO(provider));
   }
 
   @Override
@@ -262,8 +252,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
-  public ResponseEntity<Void> updateRejectedServiceProvider(
-      ResubmitServiceProviderApplicationDTO dto) {
+  public ResponseEntity<Void> updateMyServiceProviderRequest(UpdateServiceProviderRequestDTO dto) {
     useCaseExecutor.runCommand(
         () ->
             resubmitRejectedServiceProviderUseCase.execute(
@@ -272,12 +261,12 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
-  public ResponseEntity<Void> updateApprovedServiceProvider(
-      UpdateApprovedServiceProviderProfileDTO dto) {
+  public ResponseEntity<Void> updateMyServiceProviderProfileImage(
+      UpdateServiceProviderProfileImageDTO dto) {
     useCaseExecutor.runCommand(
         () ->
-            updateApprovedServiceProviderUseCase.execute(
-                restMapper.toUpdateApprovedServiceProviderCommand(dto, getCurrentUserId())));
+            updateServiceProviderProfileImageUseCase.execute(
+                restMapper.toUpdateServiceProviderProfileImageCommand(dto, getCurrentUserId())));
     return ResponseEntity.noContent().build();
   }
 
@@ -333,13 +322,65 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
 
   @Override
   public ResponseEntity<ServiceProviderPaginateDTO> getAllServiceProvider(
-      Integer limit, ServiceProviderStatusDTO status, Integer page) {
+      Integer limit, Integer page) {
     var result =
         useCaseExecutor.executeQuery(
             () ->
                 getAllServiceProviderUseCase.execute(
-                    restMapper.toGetAllServiceProviderCommand(limit, status, page)));
+                    restMapper.toGetAllServiceProviderCommand(limit, page)));
     return ResponseEntity.status(OK).body(restMapper.toServiceProviderPaginateDTO(result));
+  }
+
+  @Override
+  public ResponseEntity<ServiceProviderPaginateDTO> getServiceProviderRequests(
+      Integer limit, Integer page) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () ->
+                getServiceProviderRequestsUseCase.execute(
+                    restMapper.toPaginationFetchRequest(limit, page)));
+    return ResponseEntity.ok(
+        restMapper.toServiceProviderPaginateDTO(result.elements(), result.total()));
+  }
+
+  @Override
+  public ResponseEntity<ServiceProviderVerificationDTO> getServiceProviderRequest(
+      UUID serviceProviderId) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () ->
+                getServiceProviderRequestDetailsUseCase.execute(
+                    ServiceProviderId.from(serviceProviderId)));
+    return ResponseEntity.ok(restMapper.toServiceProviderVerificationDTO(result));
+  }
+
+  @Override
+  public ResponseEntity<ServiceProviderVerificationDTO> getServiceProviderDetails(
+      UUID serviceProviderId) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () ->
+                getServiceProviderVerificationUseCase.execute(
+                    ServiceProviderId.from(serviceProviderId)));
+    return ResponseEntity.ok(restMapper.toServiceProviderVerificationDTO(result));
+  }
+
+  @Override
+  public ResponseEntity<Void> banServiceProvider(UUID serviceProviderId) {
+    useCaseExecutor.runCommand(
+        () ->
+            banServiceProviderUseCase.execute(
+                UserId.from(getCurrentUserId()), ServiceProviderId.from(serviceProviderId)));
+    return ResponseEntity.noContent().build();
+  }
+
+  @Override
+  public ResponseEntity<Void> unbanServiceProvider(UUID serviceProviderId) {
+    useCaseExecutor.runCommand(
+        () ->
+            unbanServiceProviderUseCase.execute(
+                UserId.from(getCurrentUserId()), ServiceProviderId.from(serviceProviderId)));
+    return ResponseEntity.noContent().build();
   }
 
   private UUID getCurrentUserId() {

@@ -31,8 +31,8 @@ d'identité.
 | `createdAt`       | `LocalDateTime`    | Date de création                          |
 | `updatedAt`       | `LocalDateTime`    | Date de dernière mise à jour              |
 
-Opérations principales : `GET /service-provider`,
-`GET /service-provider/search` et `GET /me/favorites/service-providers`.
+Opérations principales : `GET /service-providers`,
+`GET /service-providers/search` et `GET /me/favorites/service-providers`.
 Le mapper REST peut masquer le téléphone ou l'email selon l'opération.
 
 ### `ServiceProviderView2`
@@ -66,13 +66,14 @@ n'existe pas de vérification associée.
 | `portfolios`                 | `List<PortfolioView>`                | Éléments du portfolio                                           |
 | `identityVerification`       | `Nullable<IdentityVerificationView>` | Vérification d'identité, masquée si le prestataire est approuvé |
 
-Opérations principales : `GET /me/service-provider` et
-`GET /service-provider/{serviceProviderId}`.
+Opérations principales : `GET /me/service-provider/profile`,
+`GET /service-provider/{serviceProviderId}/request` et
+`GET /service-providers/{serviceProviderId}/public`.
 
 ### `ServiceProviderVerificationView`
 
 Vue dédiée à l'examen de vérification, retournée par
-`GET /service-provider/{serviceProviderId}/verification` (scope
+`GET /service-providers/{serviceProviderId}/verification` (scope
 `service-provider:verify`). Elle contient les mêmes informations générales,
 services et portfolio que la vue détaillée, mais sans champ
 `identityVerificationStatus`. Les données `identityVerification` sont omises
@@ -104,7 +105,7 @@ pour un prestataire `APPROVED`.
 ### `ServiceProviderView3`
 
 Vue complète utilisée pour l'examen d'une photo de profil en attente par
-`GET /service-provider/{serviceProviderId}/profile-image-review`. Elle réunit
+`GET /service-providers/{serviceProviderId}/profile-image-review`. Elle réunit
 les données du prestataire, les informations de soumission, les services et
 les éléments d'identité nécessaires à la revue.
 
@@ -131,7 +132,7 @@ les éléments d'identité nécessaires à la revue.
 
 ### `ProfileImageReviewSummaryView`
 
-Résumé affiché dans la file `GET /service-provider/profile-image-reviews`.
+Résumé affiché dans la file `GET /service-providers/profile-image-reviews`.
 Il permet de présenter une soumission sans charger les éléments détaillés de
 la vérification d'identité.
 
@@ -150,34 +151,7 @@ la vérification d'identité.
 | `profileImageReviewStatus` | `ProfileImageReviewStatus` | Statut de revue de la photo               |
 | `submittedAt`              | `Nullable<LocalDateTime>`  | Date de soumission de la photo            |
 
-## Vues d'identité
-
-### `ServiceProviderIdentityView`
-
-Vue intermédiaire chargée pour l'utilisateur courant par le repository. Elle
-sert au cas d'utilisation `GET /me/service-provider/identity` pour contrôler
-le statut et composer la réponse spécifique aux vérifications rejetées.
-
-| Champ                  | Type                       | Signification                     |
-|------------------------|----------------------------|-----------------------------------|
-| `providerId`           | `UUID`                     | Identifiant du prestataire        |
-| `profileImageId`       | `Nullable<UUID>`           | Identifiant de la photo de profil |
-| `identityVerification` | `IdentityVerificationView` | Données de vérification associées |
-
-### `RejectedServiceProviderIdentityView`
-
-Réponse métier destinée à `GET /me/service-provider/identity`. Le cas
-d'utilisation ne la retourne que si le statut est `REJECTED`; sinon il lève
-`InvalidServiceProviderStatusException`.
-
-| Champ             | Type                         | Signification                                              |
-|-------------------|------------------------------|------------------------------------------------------------|
-| `providerId`      | `UUID`                       | Identifiant du prestataire                                 |
-| `cniRectoId`      | `UUID`                       | Identifiant du document CNI recto                          |
-| `cniVersoId`      | `UUID`                       | Identifiant du document CNI verso                          |
-| `profileImageId`  | `UUID`                       | Identifiant de la photo de profil                          |
-| `status`          | `IdentityVerificationStatus` | Statut de vérification, toujours `REJECTED` pour cette vue |
-| `rejectionReason` | `RejectionReason`            | Motif du rejet                                             |
+## Vérification d'identité
 
 ### `IdentityVerificationView`
 
@@ -278,7 +252,5 @@ REST.
   `identityVerification` pour un prestataire `APPROVED`.
 - `ServiceProviderView1` et `ProfileImageReviewSummaryView` ne contiennent
   aucune donnée détaillée de vérification d'identité.
-- `RejectedServiceProviderIdentityView` n'est retournée que pour une
-  vérification au statut `REJECTED`.
 - Les contrôles d'accès des endpoints s'appliquent en complément de ces vues;
   la séparation des champs ne remplace pas l'autorisation.

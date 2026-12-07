@@ -14,6 +14,7 @@ import cm.klg.service_provider.application.usecase.AddPortfolioItemUseCase;
 import cm.klg.service_provider.application.usecase.AddServiceProviderToFavoritesUseCase;
 import cm.klg.service_provider.application.usecase.ApproveProfileImageUseCase;
 import cm.klg.service_provider.application.usecase.ApproveServiceProviderRequestUseCase;
+import cm.klg.service_provider.application.usecase.BanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.BecomeServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.CreateNewProviderClientUseCase;
 import cm.klg.service_provider.application.usecase.CreateNewUserUseCase;
@@ -25,22 +26,24 @@ import cm.klg.service_provider.application.usecase.GetAllMyServicesUseCase;
 import cm.klg.service_provider.application.usecase.GetAllServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.GetAllServiceTypesUseCase;
 import cm.klg.service_provider.application.usecase.GetMyFavoriteServiceProvidersUseCase;
-import cm.klg.service_provider.application.usecase.GetMyServiceProviderApplicationStatusUseCase;
-import cm.klg.service_provider.application.usecase.GetMyServiceProviderIdentityUseCase;
+import cm.klg.service_provider.application.usecase.GetMyServiceProviderRequestUseCase;
 import cm.klg.service_provider.application.usecase.GetMyServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.GetProfileImageReviewUseCase;
 import cm.klg.service_provider.application.usecase.GetProfileImageReviewsUseCase;
 import cm.klg.service_provider.application.usecase.GetProviderPortfolioUseCase;
 import cm.klg.service_provider.application.usecase.GetProviderServicesUseCase;
 import cm.klg.service_provider.application.usecase.GetServiceProviderByIdUseCase;
+import cm.klg.service_provider.application.usecase.GetServiceProviderRequestDetailsUseCase;
+import cm.klg.service_provider.application.usecase.GetServiceProviderRequestsUseCase;
 import cm.klg.service_provider.application.usecase.GetServiceProviderVerificationUseCase;
 import cm.klg.service_provider.application.usecase.RejectProfileImageUseCase;
 import cm.klg.service_provider.application.usecase.RejectServiceProviderRequestUseCase;
 import cm.klg.service_provider.application.usecase.RemoveServiceProviderFromFavoritesUseCase;
 import cm.klg.service_provider.application.usecase.ResubmitRejectedServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.SearchServiceProviderUseCase;
-import cm.klg.service_provider.application.usecase.UpdateApprovedServiceProviderUseCase;
+import cm.klg.service_provider.application.usecase.UnbanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.UpdatePortfolioItemUseCase;
+import cm.klg.service_provider.application.usecase.UpdateServiceProviderProfileImageUseCase;
 import cm.klg.service_provider.application.usecase.UpdateUserUseCase;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
@@ -155,15 +158,33 @@ public class ServiceProviderBeans implements TransactionBeansProvider {
   }
 
   @Bean
-  public GetMyServiceProviderApplicationStatusUseCase getMyServiceProviderApplicationStatusUseCase(
-      ServiceProviderRepository repository) {
-    return new GetMyServiceProviderApplicationStatusUseCase(repository);
+  public GetMyServiceProviderRequestUseCase getMyServiceProviderRequestUseCase(
+      ServiceProviderRepository serviceProviderRepository) {
+    return new GetMyServiceProviderRequestUseCase(serviceProviderRepository);
   }
 
   @Bean
-  public GetMyServiceProviderIdentityUseCase getMyServiceProviderIdentityUseCase(
-      ServiceProviderRepository repository) {
-    return new GetMyServiceProviderIdentityUseCase(repository);
+  public GetServiceProviderRequestsUseCase getServiceProviderRequestsUseCase(
+      ServiceProviderRepository serviceProviderRepository) {
+    return new GetServiceProviderRequestsUseCase(serviceProviderRepository);
+  }
+
+  @Bean
+  public GetServiceProviderRequestDetailsUseCase getServiceProviderRequestDetailsUseCase(
+      ServiceProviderRepository serviceProviderRepository) {
+    return new GetServiceProviderRequestDetailsUseCase(serviceProviderRepository);
+  }
+
+  @Bean
+  public BanServiceProviderUseCase banServiceProviderUseCase(
+      ServiceProviderRepository repository, DomainEventPublisher domainEventPublisher) {
+    return new BanServiceProviderUseCase(repository, domainEventPublisher);
+  }
+
+  @Bean
+  public UnbanServiceProviderUseCase unbanServiceProviderUseCase(
+      ServiceProviderRepository repository, DomainEventPublisher domainEventPublisher) {
+    return new UnbanServiceProviderUseCase(repository, domainEventPublisher);
   }
 
   @Bean
@@ -191,9 +212,9 @@ public class ServiceProviderBeans implements TransactionBeansProvider {
   }
 
   @Bean
-  public UpdateApprovedServiceProviderUseCase updateApprovedServiceProviderUseCase(
+  public UpdateServiceProviderProfileImageUseCase updateServiceProviderProfileImageUseCase(
       ServiceProviderRepository providerRepository) {
-    return new UpdateApprovedServiceProviderUseCase(providerRepository);
+    return new UpdateServiceProviderProfileImageUseCase(providerRepository);
   }
 
   @Bean

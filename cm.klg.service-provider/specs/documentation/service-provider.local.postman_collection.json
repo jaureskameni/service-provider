@@ -114,7 +114,7 @@
       "name": "Mon profil prestataire",
       "item": [
         {
-          "name": "Become Service Provider [POST /service-provider]",
+          "name": "Submit service provider request [POST /me/service-provider/request]",
           "request": {
             "method": "POST",
             "header": [
@@ -123,7 +123,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/service-provider",
+            "url": "{{baseUrl}}/me/service-provider/request",
             "description": "Become Service Provider\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -137,7 +137,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"city\": \"{{cityId}}\",\n  \"district\": \"{{districtId}}\",\n  \"quarter\": \"{{quarterId}}\",\n  \"about\": \"Profil de test créé depuis Postman.\",\n  \"phoneNumber\": {\n    \"countryCode\": \"+237\",\n    \"number\": \"670000000\"\n  },\n  \"serviceType\": {\n    \"id\": \"{{mediaId}}\",\n    \"yearOfExperience\": 4,\n    \"document\": \"{{documentMediaId}}\"\n  },\n  \"cniRectoId\": \"{{cniRectoId}}\",\n  \"cniVersoId\": \"{{cniVersoId}}\",\n  \"profileImageId\": \"{{profileImageId}}\"\n}",
+              "raw": "{\n  \"city\": \"{{cityId}}\",\n  \"district\": \"{{districtId}}\",\n  \"quarter\": \"{{quarterId}}\",\n  \"about\": \"Profil de test créé depuis Postman.\",\n  \"phoneNumber\": {\n    \"countryCode\": \"+237\",\n    \"number\": \"670000000\"\n  },\n  \"serviceType\": {\n    \"id\": \"{{serviceTypeId}}\",\n    \"yearOfExperience\": 4,\n    \"document\": \"{{documentMediaId}}\"\n  },\n  \"cniRectoId\": \"{{cniRectoId}}\",\n  \"cniVersoId\": \"{{cniVersoId}}\",\n  \"profileImageId\": \"{{profileImageId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -164,12 +164,12 @@
           ]
         },
         {
-          "name": "Get my service provider application status [GET /me/service-provider/application-status]",
+          "name": "Get my service provider request [GET /me/service-provider/request]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/me/service-provider/application-status",
-            "description": "Returns NOT_APPLIED when the authenticated user has never submitted an application; otherwise returns PENDING, APPROVED, or REJECTED. Use this endpoint to choose the frontend flow without receiving a 404 for a missing application.\n\nAuthentification requise : Bearer {{userToken}}.",
+            "url": "{{baseUrl}}/me/service-provider/request",
+            "description": "Returns the current ServiceProvider request/profile and its status. Returns 404 if the user has not submitted a request.\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -188,21 +188,24 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "const body = pm.response.json();",
-                  "pm.test(\"État de candidature présent\", function () { pm.expect([\"NOT_APPLIED\", \"PENDING\", \"APPROVED\", \"REJECTED\"]).to.include(body.state); });"
+                  "const accepted = [200, 404];",
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test(\"Statut de la demande présent\", function () { pm.expect([\"PENDING\", \"APPROVED\", \"REJECTED\", \"BANNED\"]).to.include(body.status); });",
+                  "}"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get my service provider application [GET /me/service-provider]",
+          "name": "Get my approved service provider profile [GET /me/service-provider/profile]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/me/service-provider",
-            "description": "Returns the detailed provider application/profile. Call GET /me/service-provider/application-status first; this endpoint returns 404 if the user has never submitted an application.\n\nAuthentification requise : Bearer {{userToken}}.",
+            "url": "{{baseUrl}}/me/service-provider/profile",
+            "description": "Returns the authenticated user’s approved service provider profile.\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -229,44 +232,7 @@
           ]
         },
         {
-          "name": "Get my rejected identity documents [GET /me/service-provider/identity]",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/me/service-provider/identity",
-            "description": "Retourne les références CNI recto/verso, la photo de profil et le motif de rejet uniquement lorsque la vérification d'identité est REJECTED. Réponse 409 si elle ne l'est pas.\n\nAuthentification requise : userToken du prestataire concerné.",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{userToken}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const accepted = [200, 409];",
-                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });",
-                  "if (pm.response.code === 200) {",
-                  "  const body = pm.response.json();",
-                  "  pm.test(\"Identité retournée uniquement au statut REJECTED\", function () { pm.expect(body.status).to.eql(\"REJECTED\"); });",
-                  "  pm.test(\"Références et motif présents\", function () { pm.expect(body).to.include.keys(\"providerId\", \"cniRectoId\", \"cniVersoId\", \"profileImageId\", \"status\", \"rejectionReason\"); });",
-                  "}"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Resubmit a rejected service provider application [PUT /me/service-provider]",
+          "name": "Update and resubmit my rejected request [PUT /me/service-provider/request]",
           "request": {
             "method": "PUT",
             "header": [
@@ -275,8 +241,8 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/me/service-provider",
-            "description": "Updates the rejected provider profile and identity documents, then returns the same ServiceProvider and IdentityVerification to PENDING. User account details remain managed by UAM.\n\nAuthentification requise : Bearer {{userToken}}.",
+            "url": "{{baseUrl}}/me/service-provider/request",
+            "description": "Updates the rejected ServiceProvider request and returns it to PENDING. The initial service data is preserved.\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -312,7 +278,7 @@
           ]
         },
         {
-          "name": "Update an approved service provider profile image [PUT /me/service-provider/profile]",
+          "name": "Update service provider profile image [PUT /me/service-provider/profile-image]",
           "request": {
             "method": "PUT",
             "header": [
@@ -321,7 +287,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/me/service-provider/profile",
+            "url": "{{baseUrl}}/me/service-provider/profile-image",
             "description": "Submits only a new profileImageId for an approved provider. Other profile fields and IdentityVerification are unchanged; the new photo remains pending admin review. The image must already exist in Media.\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -363,12 +329,12 @@
       "name": "Recherche et profils publics",
       "item": [
         {
-          "name": "Search providers with location priority [GET /service-provider/search]",
+          "name": "Search approved providers [GET /service-providers/search]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/search?serviceTypeId={{serviceTypeId}}&cityId={{cityId}}&districtId={{districtId}}&quarterId={{quarterId}}&page={{page}}&limit={{limit}}",
-            "description": "Search providers with location priority (Quarter > District > City). Phone number and email are omitted from search results; they are available on the provider detail only to an authenticated client of that provider.\n\nRoute publique : aucun token requis.",
+            "url": "{{baseUrl}}/service-providers/search?serviceTypeId={{serviceTypeId}}&cityId={{cityId}}&districtId={{districtId}}&quarterId={{quarterId}}&page={{page}}&limit={{limit}}",
+            "description": "Searches APPROVED providers by service and location (Quarter > District > City). Public responses omit phone number and email.\n\nRoute publique : aucun token requis.",
             "auth": {
               "type": "noauth"
             }
@@ -388,11 +354,11 @@
           ]
         },
         {
-          "name": "Get Service Provider By Id [GET /service-provider/{serviceProviderId}]",
+          "name": "Get public provider profile [GET /service-providers/{serviceProviderId}/public]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}",
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/public",
             "description": "Returns the public profile without the provider's phone number or the user's email. Public endpoints do not return contact details.\n\nRoute publique : aucun token requis.",
             "auth": {
               "type": "noauth"
@@ -418,11 +384,85 @@
       "name": "Admin · candidatures",
       "item": [
         {
-          "name": "Get service provider verification details [GET /service-provider/{serviceProviderId}/verification]",
+          "name": "Get service provider request details [GET /service-provider/{serviceProviderId}/request]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/verification",
+            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/request",
+            "description": "Returns the ServiceProvider currently representing the request, including private identity data for admin review.\n\nAuthentification requise : Bearer {{adminVerifyToken}} (scope service-provider:verify).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminVerifyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test(\"Identité absente si prestataire APPROVED\", function () {",
+                  "    if (body.status === \"APPROVED\") pm.expect(body).not.to.have.property(\"identityVerification\");",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get admin provider details [GET /service-providers/{serviceProviderId}]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}",
+            "description": "Returns administrative provider details.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test(\"Identité absente si prestataire APPROVED\", function () {",
+                  "    if (body.status === \"APPROVED\") pm.expect(body).not.to.have.property(\"identityVerification\");",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get provider identity verification [GET /service-providers/{serviceProviderId}/verification]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/verification",
             "description": "Retourne les informations du prestataire, ses services, son portfolio et les données privées de vérification. Pour un prestataire APPROVED, identityVerification est omis.\n\nAuthentification requise : ****** (scope service-provider:verify).",
             "auth": {
               "type": "bearer",
@@ -455,12 +495,12 @@
           ]
         },
         {
-          "name": "Approve Service Provider Request [PUT /service-provider/{serviceProviderId}/approve]",
+          "name": "Approve request [PUT /service-provider/{serviceProviderId}/request/approve]",
           "request": {
             "method": "PUT",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/approve",
-            "description": "Approve Service Provider Request\n\nAuthentification requise : Bearer {{adminApproveToken}}.",
+            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/request/approve",
+            "description": "Moves the same ServiceProvider record from PENDING to APPROVED and promotes the user role.\n\nAuthentification requise : Bearer {{adminApproveToken}}.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -487,7 +527,7 @@
           ]
         },
         {
-          "name": "Reject Service Provider Request [PUT /service-provider/{serviceProviderId}/reject]",
+          "name": "Reject request [PUT /service-provider/{serviceProviderId}/request/reject]",
           "request": {
             "method": "PUT",
             "header": [
@@ -496,8 +536,8 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/reject",
-            "description": "Reject Service Provider Request\n\nAuthentification requise : Bearer {{adminRejectToken}}.",
+            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/request/reject",
+            "description": "Moves the ServiceProvider request from PENDING to REJECTED.\n\nAuthentification requise : Bearer {{adminRejectToken}}.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -533,12 +573,12 @@
           ]
         },
         {
-          "name": "Get All Service Provider [GET /service-provider]",
+          "name": "List pending requests [GET /service-providers/request]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider?status=PENDING&page={{page}}&limit={{limit}}",
-            "description": "Get All Service Provider\n\nAuthentification requise : Bearer {{adminReadToken}}.",
+            "url": "{{baseUrl}}/service-providers/request?page={{page}}&limit={{limit}}",
+            "description": "Lists ServiceProvider records with status PENDING.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -563,6 +603,102 @@
               }
             }
           ]
+        },
+        {
+          "name": "List actual service providers [GET /service-providers]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers?page={{page}}&limit={{limit}}",
+            "description": "Lists approved and banned provider profiles, excluding pending/rejected requests.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accepted = [200];",
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ban service provider [PUT /service-providers/{serviceProviderId}/ban]",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/ban",
+            "description": "Bans an approved service provider.\n\nAuthentification requise : Bearer {{adminRejectToken}}.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminRejectToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accepted = [204];",
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unban service provider [PUT /service-providers/{serviceProviderId}/unban]",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/unban",
+            "description": "Restores a banned service provider to APPROVED.\n\nAuthentification requise : Bearer {{adminApproveToken}}.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminApproveToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accepted = [204];",
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -570,11 +706,11 @@
       "name": "Admin · revue des photos",
       "item": [
         {
-          "name": "Lister les photos en attente [GET /service-provider/profile-image-reviews]",
+          "name": "Lister les photos en attente [GET /service-providers/profile-image-reviews]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/profile-image-reviews?page={{page}}&limit={{limit}}",
+            "url": "{{baseUrl}}/service-providers/profile-image-reviews?page={{page}}&limit={{limit}}",
             "description": "Liste paginée des photos en attente de validation, avec totalElements pour afficher un compteur dans l’interface admin. Consulter ensuite le détail avec le serviceProviderId retourné.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
             "auth": {
               "type": "bearer",
@@ -602,11 +738,11 @@
           ]
         },
         {
-          "name": "Consulter le détail de la revue [GET /service-provider/{serviceProviderId}/profile-image-review]",
+          "name": "Consulter le détail de la revue [GET /service-providers/{serviceProviderId}/profile-image-review]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/profile-image-review",
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/profile-image-review",
             "description": "Affiche les informations du prestataire, la photo actuelle et la photo proposée, ainsi que les références privées des documents CNI pour la revue admin.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
             "auth": {
               "type": "bearer",
@@ -634,11 +770,11 @@
           ]
         },
         {
-          "name": "Approuver la photo [PUT /service-provider/{serviceProviderId}/profile-image/approve]",
+          "name": "Approuver la photo [PUT /service-providers/{serviceProviderId}/profile-image/approve]",
           "request": {
             "method": "PUT",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/profile-image/approve",
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/profile-image/approve",
             "description": "Approuve la photo en attente; elle devient la photo publique du prestataire.\n\nAuthentification requise : Bearer {{adminApproveToken}} (scope service-provider:approve).",
             "auth": {
               "type": "bearer",
@@ -666,7 +802,7 @@
           ]
         },
         {
-          "name": "Rejeter la photo [PUT /service-provider/{serviceProviderId}/profile-image/reject]",
+          "name": "Rejeter la photo [PUT /service-providers/{serviceProviderId}/profile-image/reject]",
           "request": {
             "method": "PUT",
             "header": [
@@ -675,7 +811,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/profile-image/reject",
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/profile-image/reject",
             "description": "Rejette la photo en attente. La photo publique actuelle reste active. La raison doit être une valeur de l’énumération RejectionReason.\n\nAuthentification requise : Bearer {{adminRejectToken}} (scope service-provider:reject).",
             "auth": {
               "type": "bearer",
@@ -717,11 +853,11 @@
       "name": "Services",
       "item": [
         {
-          "name": "Get my services [GET /service-provider/services]",
+          "name": "Get my services [GET /service-providers/services]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/services",
+            "url": "{{baseUrl}}/service-providers/services",
             "description": "Get my services\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -749,7 +885,7 @@
           ]
         },
         {
-          "name": "Add a service to provide [POST /service-provider/services]",
+          "name": "Add a service to provide [POST /service-providers/services]",
           "request": {
             "method": "POST",
             "header": [
@@ -758,7 +894,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/service-provider/services",
+            "url": "{{baseUrl}}/service-providers/services",
             "description": "Add a service to provide\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -795,11 +931,11 @@
           ]
         },
         {
-          "name": "Remove a provided service type [DELETE /service-provider/services/{serviceTypeId}]",
+          "name": "Remove a provided service type [DELETE /service-providers/services/{serviceTypeId}]",
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/services/{{serviceTypeId}}",
+            "url": "{{baseUrl}}/service-providers/services/{{serviceTypeId}}",
             "description": "Remove a provided service type\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -827,11 +963,11 @@
           ]
         },
         {
-          "name": "Get a service provider's services [GET /service-provider/{serviceProviderId}/services]",
+          "name": "Get a service provider's services [GET /service-providers/{serviceProviderId}/services]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/services",
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/services",
             "description": "Get a service provider's services\n\nRoute publique : aucun token requis.",
             "auth": {
               "type": "noauth"
@@ -857,7 +993,7 @@
       "name": "Portfolio",
       "item": [
         {
-          "name": "Add Provider's Portfolio [POST /service-provider/portfolio]",
+          "name": "Add Provider's Portfolio [POST /service-providers/portfolio]",
           "request": {
             "method": "POST",
             "header": [
@@ -866,7 +1002,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/service-provider/portfolio",
+            "url": "{{baseUrl}}/service-providers/portfolio",
             "description": "Add Provider's Portfolio\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -903,11 +1039,11 @@
           ]
         },
         {
-          "name": "Get All Provider's Portfolio [GET /service-provider/portfolio]",
+          "name": "Get All Provider's Portfolio [GET /service-providers/portfolio]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/portfolio",
+            "url": "{{baseUrl}}/service-providers/portfolio",
             "description": "Get All Provider's Portfolio\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -935,11 +1071,11 @@
           ]
         },
         {
-          "name": "Get provider portfolio [GET /service-provider/{serviceProviderId}/portfolio]",
+          "name": "Get provider portfolio [GET /service-providers/{serviceProviderId}/portfolio]",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/portfolio",
+            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/portfolio",
             "description": "Retrieve all portfolio items of the specified service provider.\n\nRoute publique : aucun token requis.",
             "auth": {
               "type": "noauth"
@@ -960,7 +1096,7 @@
           ]
         },
         {
-          "name": "Update a portfolio item [PUT /service-provider/portfolio/{portfolioId}]",
+          "name": "Update a portfolio item [PUT /service-providers/portfolio/{portfolioId}]",
           "request": {
             "method": "PUT",
             "header": [
@@ -969,7 +1105,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/service-provider/portfolio/{{portfolioId}}",
+            "url": "{{baseUrl}}/service-providers/portfolio/{{portfolioId}}",
             "description": "Update a portfolio item\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
@@ -1006,11 +1142,11 @@
           ]
         },
         {
-          "name": "Delete a portfolio item [DELETE /service-provider/portfolio/{portfolioId}]",
+          "name": "Delete a portfolio item [DELETE /service-providers/portfolio/{portfolioId}]",
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/service-provider/portfolio/{{portfolioId}}",
+            "url": "{{baseUrl}}/service-providers/portfolio/{{portfolioId}}",
             "description": "Delete a portfolio item\n\nAuthentification requise : Bearer {{userToken}}.",
             "auth": {
               "type": "bearer",
