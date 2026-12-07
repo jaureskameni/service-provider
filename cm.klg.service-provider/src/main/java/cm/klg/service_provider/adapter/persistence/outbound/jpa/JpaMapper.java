@@ -4,7 +4,6 @@ import cm.klg.common.base.domain.CreatedAt;
 import cm.klg.service_provider.application.views.PortfolioView;
 import cm.klg.service_provider.application.views.ServiceProviderViews;
 import cm.klg.service_provider.application.views.ServiceProviderViews.IdentityVerificationView;
-import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderIdentityView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderVerificationView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView2;
 import cm.klg.service_provider.application.views.ServiceTypeViews.ServiceTypeView;
@@ -640,14 +639,6 @@ public interface JpaMapper {
         jpa.getRejectionReason() != null ? toRejectionReason(jpa.getRejectionReason()) : null,
         jpa.getVerifiedAt(),
         jpa.getVerifiedBy());
-  }
-
-  default ServiceProviderIdentityView toServiceProviderIdentityView(
-      ServiceProviderJpa serviceProviderJpa) {
-    return new ServiceProviderIdentityView(
-        serviceProviderJpa.getId(),
-        serviceProviderJpa.getProfileImageId(),
-        this.toIdentityVerificationView(serviceProviderJpa.getIdentityVerification()));
   }
 
   default ServiceProviderViews.ServiceProviderView1 toServiceProviderView1(

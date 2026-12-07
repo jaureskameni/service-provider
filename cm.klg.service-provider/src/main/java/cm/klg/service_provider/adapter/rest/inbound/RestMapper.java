@@ -3,9 +3,6 @@ package cm.klg.service_provider.adapter.rest.inbound;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfolioItemRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreateProviderServiceDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.IdentityVerificationStatusDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderApplicationStatusDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderApplicationStatusDTO.StateEnum;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PhoneNumberDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PortfolioItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewIdentityVerificationDTO;
@@ -14,18 +11,17 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageRe
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewQueueItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewSubmissionDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.RejectedServiceProviderIdentityDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.RejectionReasonDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ResubmitServiceProviderApplicationDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceCatalogItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRegisterDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateApprovedServiceProviderProfileDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UserProfileDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UserServiceDTO;
 import cm.klg.service_provider.application.usecase.AddNewServiceUseCase;
@@ -39,12 +35,11 @@ import cm.klg.service_provider.application.usecase.GetServiceProviderByIdUseCase
 import cm.klg.service_provider.application.usecase.GetServiceProviderByIdUseCase.Response;
 import cm.klg.service_provider.application.usecase.ResubmitRejectedServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.SearchServiceProviderUseCase;
-import cm.klg.service_provider.application.usecase.UpdateApprovedServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.UpdatePortfolioItemUseCase;
+import cm.klg.service_provider.application.usecase.UpdateServiceProviderProfileImageUseCase;
 import cm.klg.service_provider.application.views.PortfolioView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.IdentityVerificationView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ProfileImageReviewSummaryView;
-import cm.klg.service_provider.application.views.ServiceProviderViews.RejectedServiceProviderIdentityView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderVerificationView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView1;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView2;
@@ -54,6 +49,7 @@ import cm.klg.service_provider.application.views.ServiceTypeViews;
 import cm.klg.service_provider.application.views.UserServiceView;
 import cm.klg.service_provider.domain.PhoneNumber;
 import cm.klg.service_provider.domain.UserId;
+import cm.klg.service_provider.domain.common.PaginationFetchRequest;
 import cm.klg.service_provider.domain.service_provider.AboutProvider;
 import cm.klg.service_provider.domain.service_provider.CniRectoMediaId;
 import cm.klg.service_provider.domain.service_provider.CniVersoMediaId;
@@ -92,15 +88,8 @@ import org.mapstruct.ReportingPolicy;
     unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface RestMapper {
 
-  default MyServiceProviderApplicationStatusDTO toMyServiceProviderApplicationStatusDTO(
-      Optional<ServiceProviderStatus> status) {
-    return new MyServiceProviderApplicationStatusDTO()
-        .state(
-            status.map(value -> StateEnum.fromValue(value.name())).orElse(StateEnum.NOT_APPLIED));
-  }
-
   default BecomeServiceProviderCommand toBecomeServiceProviderCommand(
-      ServiceProviderRegisterDTO dto, UUID currentUserId) {
+      SubmitServiceProviderRequestDTO dto, UUID currentUserId) {
     return new BecomeServiceProviderCommand(
         UserId.from(currentUserId),
         new ProviderRegistrationProfile(
@@ -122,13 +111,7 @@ public interface RestMapper {
   }
 
   default ResubmitRejectedServiceProviderUseCase.Command toResubmitRejectedServiceProviderCommand(
-      ResubmitServiceProviderApplicationDTO dto, UUID currentUserId) {
-    var identityDocuments =
-        dto.getCniRectoId() != null && dto.getCniVersoId() != null
-            ? new IdentityDocuments(
-                CniRectoMediaId.from(dto.getCniRectoId()),
-                CniVersoMediaId.from(dto.getCniVersoId()))
-            : null;
+      UpdateServiceProviderRequestDTO dto, UUID currentUserId) {
     return new ResubmitRejectedServiceProviderUseCase.Command(
         UserId.from(currentUserId),
         toProviderProfile(
@@ -137,13 +120,15 @@ public interface RestMapper {
             dto.getQuarter(),
             dto.getAbout(),
             dto.getPhoneNumber()),
-        identityDocuments,
+        new IdentityDocuments(
+            CniRectoMediaId.from(dto.getCniRectoId()), CniVersoMediaId.from(dto.getCniVersoId())),
         ProfileImageMediaId.from(dto.getProfileImageId()));
   }
 
-  default UpdateApprovedServiceProviderUseCase.Command toUpdateApprovedServiceProviderCommand(
-      UpdateApprovedServiceProviderProfileDTO dto, UUID currentUserId) {
-    return new UpdateApprovedServiceProviderUseCase.Command(
+  default UpdateServiceProviderProfileImageUseCase.Command
+      toUpdateServiceProviderProfileImageCommand(
+          UpdateServiceProviderProfileImageDTO dto, UUID currentUserId) {
+    return new UpdateServiceProviderProfileImageUseCase.Command(
         UserId.from(currentUserId), ProfileImageMediaId.from(dto.getProfileImageId()));
   }
 
@@ -181,45 +166,8 @@ public interface RestMapper {
         .collect(Collectors.groupingBy(ServiceCatalogItemDTO::getCategory));
   }
 
-  ServiceProviderStatus toServiceProviderStatus(ServiceProviderStatusDTO status);
-
   default RejectionReason toRejectionReason(String rejectionReason) {
     return RejectionReason.valueOf(rejectionReason);
-  }
-
-  default MyServiceProviderDTO toMyServiceProviderDTO(ServiceProviderView2 provider) {
-    return new MyServiceProviderDTO()
-        .id(provider.id())
-        .user(toUserProfileDTO(provider.user()))
-        .status(ServiceProviderStatusDTO.fromValue(provider.status()))
-        .rejectionReason(
-            provider.rejectionReason() != null
-                ? RejectionReasonDTO.fromValue(provider.rejectionReason())
-                : null)
-        .canEdit(!ServiceProviderStatus.PENDING.name().equals(provider.status()))
-        .city(provider.cityId())
-        .district(provider.districtId())
-        .quarter(provider.quarterId())
-        .about(provider.about())
-        .phoneNumber(toPhoneNumberDTO(provider.phoneNumber()))
-        .profileImageId(provider.profileImageId())
-        .pendingProfileImageId(provider.pendingProfileImageId())
-        .profileImageReviewStatus(
-            ProfileImageReviewStatusDTO.fromValue(provider.profileImageReviewStatus().name()))
-        .identityVerificationStatus(
-            IdentityVerificationStatusDTO.fromValue(provider.identityVerificationStatus().name()))
-        .userServices(toUserServiceDTOs(provider.services()));
-  }
-
-  default RejectedServiceProviderIdentityDTO toRejectedServiceProviderIdentityDTO(
-      RejectedServiceProviderIdentityView identity) {
-    return new RejectedServiceProviderIdentityDTO()
-        .providerId(identity.providerId())
-        .cniRectoId(identity.cniRectoId())
-        .cniVersoId(identity.cniVersoId())
-        .profileImageId(identity.profileImageId())
-        .status(RejectedServiceProviderIdentityDTO.StatusEnum.REJECTED)
-        .rejectionReason(RejectionReasonDTO.fromValue(identity.rejectionReason().name()));
   }
 
   default ServiceProviderVerificationDTO toServiceProviderVerificationDTO(
@@ -336,11 +284,14 @@ public interface RestMapper {
   }
 
   default GetAllServiceProviderUseCase.Command toGetAllServiceProviderCommand(
-      Integer limit, ServiceProviderStatusDTO status, Integer page) {
+      Integer limit, Integer page) {
     return new GetAllServiceProviderUseCase.Command(
-        toServiceProviderStatus(status),
-        Optional.ofNullable(limit).orElse(20),
-        Optional.ofNullable(page).orElse(0));
+        Optional.ofNullable(limit).orElse(20), Optional.ofNullable(page).orElse(0));
+  }
+
+  default PaginationFetchRequest toPaginationFetchRequest(Integer limit, Integer page) {
+    return new PaginationFetchRequest(
+        Optional.ofNullable(limit).orElse(20), Optional.ofNullable(page).orElse(0));
   }
 
   default SearchServiceProviderUseCase.Command toSearchServiceProviderCommand(
@@ -369,6 +320,13 @@ public interface RestMapper {
             pageData.serviceProviderViews().stream()
                 .map(provider -> toServiceProviderDTO(provider, true))
                 .toList());
+  }
+
+  default ServiceProviderPaginateDTO toServiceProviderPaginateDTO(
+      List<ServiceProviderView1> providers, long total) {
+    return new ServiceProviderPaginateDTO()
+        .count(total)
+        .serviceProvider(providers.stream().map(this::toServiceProviderDTO).toList());
   }
 
   default ServiceProviderPaginateDTO toServiceProviderPaginateDTO(
@@ -404,14 +362,31 @@ public interface RestMapper {
   default ServiceProviderDTO toServiceProviderDTO(
       ServiceProviderView1 v, boolean includeContactInfo) {
     return toServiceProviderDTOFromCommon(
-        new UserInfo(v.id(), v.userId(), v.user()),
-        new ProviderLocation(
-            UserCityId.from(v.cityId()),
-            UserDistrictId.from(v.districtId()),
-            v.quarterId() != null ? UserQuarterId.from(v.quarterId()) : null),
-        new ProviderMetadata(
-            v.about(), v.phoneNumber(), v.createdAt(), v.updatedAt(), v.profileImageId()),
-        includeContactInfo);
+            new UserInfo(v.id(), v.userId(), v.user()),
+            new ProviderLocation(
+                UserCityId.from(v.cityId()),
+                UserDistrictId.from(v.districtId()),
+                v.quarterId() != null ? UserQuarterId.from(v.quarterId()) : null),
+            new ProviderMetadata(
+                v.about(), v.phoneNumber(), v.createdAt(), v.updatedAt(), v.profileImageId()),
+            includeContactInfo)
+        .status(ServiceProviderStatusDTO.fromValue(v.status()));
+  }
+
+  default ServiceProviderDTO toMyServiceProviderDTO(ServiceProviderView2 provider) {
+    return new ServiceProviderDTO()
+        .id(provider.id())
+        .userId(provider.userId())
+        .user(toUserProfileDTO(provider.user(), true))
+        .city(provider.cityId())
+        .district(provider.districtId())
+        .quarter(provider.quarterId())
+        .about(provider.about())
+        .createdAt(provider.createdAt())
+        .updatedAt(provider.updatedAt())
+        .phoneNumber(toPhoneNumberDTO(provider.phoneNumber()))
+        .profileImageId(provider.profileImageId())
+        .status(ServiceProviderStatusDTO.fromValue(provider.status()));
   }
 
   private ServiceProviderDTO toServiceProviderDTOFromCommon(

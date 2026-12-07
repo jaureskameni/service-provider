@@ -8,7 +8,6 @@ import cm.klg.service_provider.application.outbound.ServiceProviderRepository;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView1;
 import cm.klg.service_provider.domain.common.PageData;
 import cm.klg.service_provider.domain.common.PaginationFetchRequest;
-import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,33 +26,13 @@ class GetAllServiceProviderUseCaseTest {
     // Given
     var pagination = new PaginationFetchRequest(10, 0);
     var pageData = new PageData<>(1, java.util.List.of(serviceProviderView));
-    when(serviceProviderRepository.loadAllAsView(pagination)).thenReturn(pageData);
+    when(serviceProviderRepository.loadAllProvidersAsView(pagination)).thenReturn(pageData);
 
     // When
-    var result = objectUnderTest.execute(new GetAllServiceProviderUseCase.Command(null, 10, 0));
+    var result = objectUnderTest.execute(new GetAllServiceProviderUseCase.Command(10, 0));
 
     // Then
     assertThat(result.serviceProviderViews()).isEqualTo(pageData.elements());
-    verify(serviceProviderRepository).loadAllAsView(pagination);
-  }
-
-  @Test
-  void execute_shouldReturnFilteredByStatus_whenOnlyStatusIsProvided() {
-    // Given
-    var pagination = new PaginationFetchRequest(10, 0);
-    var pageData = new PageData<>(1, java.util.List.of(serviceProviderView));
-    when(serviceProviderRepository.loadAllByStatusAsView(
-            ServiceProviderStatus.APPROVED, pagination))
-        .thenReturn(pageData);
-
-    // When
-    var result =
-        objectUnderTest.execute(
-            new GetAllServiceProviderUseCase.Command(ServiceProviderStatus.APPROVED, 10, 0));
-
-    // Then
-    assertThat(result.serviceProviderViews()).isEqualTo(pageData.elements());
-    verify(serviceProviderRepository)
-        .loadAllByStatusAsView(ServiceProviderStatus.APPROVED, pagination);
+    verify(serviceProviderRepository).loadAllProvidersAsView(pagination);
   }
 }

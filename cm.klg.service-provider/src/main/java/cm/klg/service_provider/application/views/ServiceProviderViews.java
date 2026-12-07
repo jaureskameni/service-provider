@@ -107,19 +107,6 @@ public interface ServiceProviderViews {
       ProfileImageReviewStatus profileImageReviewStatus,
       @Nullable LocalDateTime submittedAt) {}
 
-  record RejectedServiceProviderIdentityView(
-      UUID providerId,
-      UUID cniRectoId,
-      UUID cniVersoId,
-      UUID profileImageId,
-      IdentityVerificationStatus status,
-      RejectionReason rejectionReason) {}
-
-  record ServiceProviderIdentityView(
-      UUID providerId,
-      @Nullable UUID profileImageId,
-      IdentityVerificationView identityVerification) {}
-
   record IdentityVerificationView(
       UUID id,
       @Nullable UUID cniRectoId,

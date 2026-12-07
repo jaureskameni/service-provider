@@ -6,7 +6,7 @@ import cm.klg.service_provider.domain.service_provider.ProfileImageMediaId;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public class UpdateApprovedServiceProviderUseCase {
+public class UpdateServiceProviderProfileImageUseCase {
   private final ServiceProviderRepository serviceProviderRepository;
 
   public void execute(Command command) {

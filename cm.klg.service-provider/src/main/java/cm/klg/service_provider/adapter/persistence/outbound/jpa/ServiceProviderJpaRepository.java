@@ -6,7 +6,6 @@ import cm.klg.common.base.entity.PhoneNumberJpa;
 import cm.klg.service_provider.application.outbound.ServiceProviderRepository;
 import cm.klg.service_provider.application.views.PortfolioView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ProfileImageReviewSummaryView;
-import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderIdentityView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderVerificationView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView1;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView2;
@@ -67,13 +66,6 @@ public record ServiceProviderJpaRepository(
   }
 
   @Override
-  public Optional<ServiceProviderStatus> findStatusByUserId(@NonNull UserId userId) {
-    return serviceProviderSpringRepository
-        .findStatusByUserId(userId.value())
-        .map(ServiceProviderStatus::valueOf);
-  }
-
-  @Override
   public boolean existsByPhoneNumber(@NonNull PhoneNumber phoneNumber) {
     return serviceProviderSpringRepository.existsByPhoneNumber(
         new PhoneNumberJpa(phoneNumber.countryCode(), phoneNumber.number()));
@@ -120,9 +112,10 @@ public record ServiceProviderJpaRepository(
   }
 
   @Override
-  public PageData<ServiceProviderView1> loadAllAsView(@NonNull PaginationFetchRequest pagination) {
+  public PageData<ServiceProviderView1> loadAllProvidersAsView(
+      @NonNull PaginationFetchRequest pagination) {
     Pageable pageable = PageRequest.of(pagination.pageIndex(), pagination.limit());
-    return toPageData(serviceProviderSpringRepository.findAllAsView(pageable));
+    return toPageData(serviceProviderSpringRepository.findAllProvidersAsView(pageable));
   }
 
   @Override
@@ -165,15 +158,6 @@ public record ServiceProviderJpaRepository(
             .findByUserId(userId.value())
             .orElseThrow(ServiceProviderNotFoundException::new);
     return toView2(serviceProviderJpa);
-  }
-
-  @Override
-  public ServiceProviderIdentityView loadIdentityVerificationByUserId(@NonNull UserId userId) {
-    ServiceProviderJpa serviceProviderJpa =
-        serviceProviderSpringRepository
-            .findIdentityVerificationByUserId(userId.value())
-            .orElseThrow(ServiceProviderNotFoundException::new);
-    return jpaMapper.toServiceProviderIdentityView(serviceProviderJpa);
   }
 
   @Override

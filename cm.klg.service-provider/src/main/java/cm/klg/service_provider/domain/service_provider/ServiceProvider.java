@@ -255,6 +255,18 @@ public class ServiceProvider {
     updatedAt();
   }
 
+  public void ban() {
+    ensureStatus(ServiceProviderStatus.APPROVED);
+    status = ServiceProviderStatus.BANNED;
+    updatedAt();
+  }
+
+  public void unban() {
+    ensureStatus(ServiceProviderStatus.BANNED);
+    status = ServiceProviderStatus.APPROVED;
+    updatedAt();
+  }
+
   private void ensureStatus(ServiceProviderStatus status) {
     if (this.status != status) {
       throw new InvalidServiceProviderStatusException();

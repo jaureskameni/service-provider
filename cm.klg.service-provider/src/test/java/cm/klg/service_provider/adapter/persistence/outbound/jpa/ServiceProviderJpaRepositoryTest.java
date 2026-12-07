@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 import cm.klg.service_provider.application.views.PortfolioView;
-import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderIdentityView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderVerificationView;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView3;
 import cm.klg.service_provider.application.views.UserServiceView;
@@ -216,25 +215,6 @@ class ServiceProviderJpaRepositoryTest {
     assertThat(result).isSameAs(expectedView);
     verify(serviceProviderSpringRepository).findForVerificationById(providerId.value());
     verify(jpaMapper).toServiceProviderVerificationView(providerJpa, userJpa, services, List.of());
-  }
-
-  @Test
-  void loadIdentityVerificationByUserId_shouldReturnMappedIdentityView() {
-    // Given
-    var userId = UserId.from(UUID.randomUUID());
-    var providerJpa = mock(ServiceProviderJpa.class);
-    var serviceProviderIdentityView = mock(ServiceProviderIdentityView.class);
-
-    when(serviceProviderSpringRepository.findIdentityVerificationByUserId(userId.value()))
-        .thenReturn(Optional.of(providerJpa));
-    when(jpaMapper.toServiceProviderIdentityView(providerJpa))
-        .thenReturn(serviceProviderIdentityView);
-
-    // When
-    ServiceProviderIdentityView result = objectUnderTest.loadIdentityVerificationByUserId(userId);
-
-    // Then
-    assertThat(result).isEqualTo(serviceProviderIdentityView);
   }
 
   @Test

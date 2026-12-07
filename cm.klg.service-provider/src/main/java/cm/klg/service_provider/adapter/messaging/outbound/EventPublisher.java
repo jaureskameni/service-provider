@@ -5,9 +5,11 @@ import static cm.klg.service_provider.adapter.messaging.outbound.EventTopics.DES
 import cm.klg.generated.service.provider.adapter.messaging.outbound.dto.DomainEventType;
 import cm.klg.service_provider.application.outbound.DomainEventPublisher;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderApprovedEvent;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderBannedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageApprovedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageRejectedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderRejectedEvent;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderUnbannedEvent;
 import com.emb.domain.outboxevent.EventCommand;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
@@ -31,6 +33,22 @@ public class EventPublisher implements DomainEventPublisher {
         DomainEventType.SERVICE_PROVIDER_REJECTED,
         event.serviceProviderId().value().toString(),
         outboxPublisherMapper.toServiceProviderRejectedEventDTO(event));
+  }
+
+  @Override
+  public void serviceProviderBannedEvent(@NonNull ServiceProviderBannedEvent event) {
+    publish(
+        DomainEventType.SERVICE_PROVIDER_BANNED,
+        event.serviceProviderId().value().toString(),
+        outboxPublisherMapper.toServiceProviderBannedEventDTO(event));
+  }
+
+  @Override
+  public void serviceProviderUnbannedEvent(@NonNull ServiceProviderUnbannedEvent event) {
+    publish(
+        DomainEventType.SERVICE_PROVIDER_UNBANNED,
+        event.serviceProviderId().value().toString(),
+        outboxPublisherMapper.toServiceProviderUnbannedEventDTO(event));
   }
 
   @Override

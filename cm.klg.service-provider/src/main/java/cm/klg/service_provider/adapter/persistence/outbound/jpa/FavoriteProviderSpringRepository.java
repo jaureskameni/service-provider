@@ -37,14 +37,15 @@ public interface FavoriteProviderSpringRepository extends JpaRepository<Favorite
           SELECT s
           FROM FavoriteProviderJpa f
           JOIN ServiceProviderJpa s ON s.id = f.providerId
-          WHERE f.userId = :userId
+          WHERE f.userId = :userId AND s.status = 'APPROVED'
           ORDER BY f.createdAt DESC, s.id DESC
           """,
       countQuery =
           """
           SELECT COUNT(f)
           FROM FavoriteProviderJpa f
-          WHERE f.userId = :userId
+          JOIN ServiceProviderJpa s ON s.id = f.providerId
+          WHERE f.userId = :userId AND s.status = 'APPROVED'
           """)
   Page<ServiceProviderJpa> findFavoriteProvidersByUserId(
       @Param("userId") UUID userId, Pageable pageable);
