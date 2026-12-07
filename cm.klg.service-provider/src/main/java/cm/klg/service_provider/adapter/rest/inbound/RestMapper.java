@@ -17,6 +17,7 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProvide
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRequestStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
@@ -64,6 +65,7 @@ import cm.klg.service_provider.domain.service_provider.ProviderLocation;
 import cm.klg.service_provider.domain.service_provider.ProviderProfile;
 import cm.klg.service_provider.domain.service_provider.RejectionReason;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
+import cm.klg.service_provider.domain.service_provider.ServiceProviderRequestStatus;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import cm.klg.service_provider.domain.service_provider.UserCityId;
 import cm.klg.service_provider.domain.service_provider.UserDistrictId;
@@ -284,9 +286,21 @@ public interface RestMapper {
   }
 
   default GetAllServiceProviderUseCase.Command toGetAllServiceProviderCommand(
-      Integer limit, Integer page) {
+      Integer limit, Integer page, ServiceProviderStatusDTO status) {
     return new GetAllServiceProviderUseCase.Command(
-        Optional.ofNullable(limit).orElse(20), Optional.ofNullable(page).orElse(0));
+        Optional.ofNullable(limit).orElse(20),
+        Optional.ofNullable(page).orElse(0),
+        status != null ? ServiceProviderStatus.valueOf(status.getValue()) : null);
+  }
+
+  default GetAllServiceProviderUseCase.Command toGetAllServiceProviderCommand(
+      Integer limit, Integer page) {
+    return toGetAllServiceProviderCommand(limit, page, null);
+  }
+
+  default ServiceProviderRequestStatus toServiceProviderRequestStatus(
+      ServiceProviderRequestStatusDTO status) {
+    return status != null ? ServiceProviderRequestStatus.valueOf(status.getValue()) : null;
   }
 
   default PaginationFetchRequest toPaginationFetchRequest(Integer limit, Integer page) {

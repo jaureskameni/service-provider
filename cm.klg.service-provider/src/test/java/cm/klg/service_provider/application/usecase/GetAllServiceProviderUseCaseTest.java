@@ -26,13 +26,13 @@ class GetAllServiceProviderUseCaseTest {
     // Given
     var pagination = new PaginationFetchRequest(10, 0);
     var pageData = new PageData<>(1, java.util.List.of(serviceProviderView));
-    when(serviceProviderRepository.loadAllProvidersAsView(pagination)).thenReturn(pageData);
+    when(serviceProviderRepository.loadAllProvidersAsView(null, pagination)).thenReturn(pageData);
 
     // When
     var result = objectUnderTest.execute(new GetAllServiceProviderUseCase.Command(10, 0));
 
     // Then
     assertThat(result.serviceProviderViews()).isEqualTo(pageData.elements());
-    verify(serviceProviderRepository).loadAllProvidersAsView(pagination);
+    verify(serviceProviderRepository).loadAllProvidersAsView(null, pagination);
   }
 }

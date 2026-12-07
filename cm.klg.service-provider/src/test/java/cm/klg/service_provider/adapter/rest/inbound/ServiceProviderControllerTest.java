@@ -301,7 +301,7 @@ class ServiceProviderControllerTest {
 
     when(useCaseExecutor.executeQuery(any()))
         .thenAnswer(invocation -> invocation.<Supplier<?>>getArgument(0).get());
-    when(restMapper.toGetAllServiceProviderCommand(10, 0)).thenReturn(command);
+    when(restMapper.toGetAllServiceProviderCommand(10, 0, null)).thenReturn(command);
     when(getAllServiceProviderUseCase.execute(command)).thenReturn(useCaseResponse);
     when(restMapper.toServiceProviderPaginateDTO(useCaseResponse)).thenReturn(paginateDTO);
 

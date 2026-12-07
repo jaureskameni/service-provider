@@ -14,6 +14,7 @@ import cm.klg.service_provider.domain.common.PaginationFetchRequest;
 import cm.klg.service_provider.domain.service_provider.ServiceProvider;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderNotFoundException;
+import cm.klg.service_provider.domain.service_provider.ServiceProviderRequestStatus;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import cm.klg.service_provider.domain.service_provider.UserCityId;
 import cm.klg.service_provider.domain.service_provider.UserDistrictId;
@@ -37,10 +38,11 @@ public interface ServiceProviderRepository {
 
   void update(ServiceProvider serviceProvider);
 
-  PageData<ServiceProviderView1> loadAllProvidersAsView(PaginationFetchRequest pagination);
+  PageData<ServiceProviderView1> loadAllProvidersAsView(
+      @Nullable ServiceProviderStatus status, PaginationFetchRequest pagination);
 
-  PageData<ServiceProviderView1> loadAllByStatusAsView(
-      ServiceProviderStatus serviceProviderStatus, PaginationFetchRequest pagination);
+  PageData<ServiceProviderView1> loadAllByRequestStatusAsView(
+      @Nullable ServiceProviderRequestStatus requestStatus, PaginationFetchRequest pagination);
 
   PageData<ServiceProviderView1> searchByLocationAndStatus(
       ServiceTypeId serviceTypeId,

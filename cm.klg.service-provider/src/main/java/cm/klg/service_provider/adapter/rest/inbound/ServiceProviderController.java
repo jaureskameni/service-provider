@@ -15,6 +15,8 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProvide
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRequestStatusDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
@@ -322,23 +324,24 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
 
   @Override
   public ResponseEntity<ServiceProviderPaginateDTO> getAllServiceProvider(
-      Integer limit, Integer page) {
+      Integer limit, Integer page, ServiceProviderStatusDTO status) {
     var result =
         useCaseExecutor.executeQuery(
             () ->
                 getAllServiceProviderUseCase.execute(
-                    restMapper.toGetAllServiceProviderCommand(limit, page)));
+                    restMapper.toGetAllServiceProviderCommand(limit, page, status)));
     return ResponseEntity.status(OK).body(restMapper.toServiceProviderPaginateDTO(result));
   }
 
   @Override
   public ResponseEntity<ServiceProviderPaginateDTO> getServiceProviderRequests(
-      Integer limit, Integer page) {
+      Integer limit, Integer page, ServiceProviderRequestStatusDTO status) {
     var result =
         useCaseExecutor.executeQuery(
             () ->
                 getServiceProviderRequestsUseCase.execute(
-                    restMapper.toPaginationFetchRequest(limit, page)));
+                    restMapper.toPaginationFetchRequest(limit, page),
+                    restMapper.toServiceProviderRequestStatus(status)));
     return ResponseEntity.ok(
         restMapper.toServiceProviderPaginateDTO(result.elements(), result.total()));
   }

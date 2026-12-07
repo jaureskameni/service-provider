@@ -10,7 +10,6 @@ import cm.klg.service_provider.application.views.ServiceProviderViews.ServicePro
 import cm.klg.service_provider.domain.common.PageData;
 import cm.klg.service_provider.domain.common.PaginationFetchRequest;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
-import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -25,16 +24,15 @@ class ServiceProviderRequestQueryUseCasesTest {
   @Mock private ServiceProviderVerificationView verificationView;
 
   @Test
-  void listRequests_shouldQueryOnlyPendingProviders() {
+  void listRequests_shouldQueryAllRequestStatusesWhenFilterIsOmitted() {
     var pagination = new PaginationFetchRequest(10, 2);
     var expected = new PageData<>(1L, List.of(providerView));
-    when(repository.loadAllByStatusAsView(ServiceProviderStatus.PENDING, pagination))
-        .thenReturn(expected);
+    when(repository.loadAllByRequestStatusAsView(null, pagination)).thenReturn(expected);
 
-    var result = new GetServiceProviderRequestsUseCase(repository).execute(pagination);
+    var result = new GetServiceProviderRequestsUseCase(repository).execute(pagination, null);
 
     assertThat(result).isSameAs(expected);
-    verify(repository).loadAllByStatusAsView(ServiceProviderStatus.PENDING, pagination);
+    verify(repository).loadAllByRequestStatusAsView(null, pagination);
   }
 
   @Test

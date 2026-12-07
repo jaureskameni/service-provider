@@ -45,16 +45,25 @@ public interface ServiceProviderSpringRepository
       @Param("userId") UUID userId);
 
   @Query(
-      value = "SELECT s FROM ServiceProviderJpa s" + " ORDER BY s.createdAt DESC",
-      countQuery = "SELECT COUNT(s) FROM ServiceProviderJpa s")
-  Page<@NonNull ServiceProviderJpa> findAllProvidersAsView(Pageable pageable);
+      value =
+          "SELECT s FROM ServiceProviderJpa s WHERE"
+              + " ((:status IS NULL AND s.status IN ('APPROVED', 'BANNED')) OR s.status = :status)"
+              + " ORDER BY s.createdAt DESC",
+      countQuery =
+          "SELECT COUNT(s) FROM ServiceProviderJpa s WHERE"
+              + " ((:status IS NULL AND s.status IN ('APPROVED', 'BANNED')) OR s.status = :status)")
+  Page<@NonNull ServiceProviderJpa> findAllProvidersByOptionalStatus(
+      @Param("status") String status, Pageable pageable);
 
   @Query(
       value =
           "SELECT s FROM ServiceProviderJpa s WHERE"
-              + " s.status = :status ORDER BY s.createdAt DESC",
-      countQuery = "SELECT COUNT(s) FROM ServiceProviderJpa s WHERE s.status = :status")
-  Page<@NonNull ServiceProviderJpa> findAllByStatus(
+              + " ((:status IS NULL AND s.status IN ('PENDING', 'REJECTED')) OR s.status = :status)"
+              + " ORDER BY s.createdAt DESC",
+      countQuery =
+          "SELECT COUNT(s) FROM ServiceProviderJpa s WHERE ((:status IS NULL AND s.status IN"
+              + " ('PENDING', 'REJECTED')) OR s.status = :status)")
+  Page<@NonNull ServiceProviderJpa> findAllRequestsByOptionalStatus(
       @Param("status") String status, Pageable pageable);
 
   @Query(
