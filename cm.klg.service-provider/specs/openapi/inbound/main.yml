@@ -90,6 +90,12 @@ paths:
         schema:
           type: "integer"
           minimum: "10"
+      - name: "status"
+        in: "query"
+        required: false
+        schema:
+          $ref: "#/components/schemas/ServiceProviderStatus"
+        description: "Filter by provider status. Defaults to APPROVED and BANNED."
       responses:
         "200":
           description: "Approved and banned provider profiles; pending and rejected\
@@ -122,6 +128,12 @@ paths:
         schema:
           type: "integer"
           minimum: "10"
+      - name: "status"
+        in: "query"
+        required: false
+        schema:
+          $ref: "#/components/schemas/ServiceProviderRequestStatus"
+        description: "Filter by request status. Defaults to PENDING and REJECTED."
       responses:
         "200":
           description: "Service provider requests."
@@ -363,7 +375,7 @@ paths:
       operationId: "getServiceProviderVerification"
       security:
       - oAuth:
-        - "service-provider:verify"
+        - "service-provider:read"
       parameters:
       - name: "serviceProviderId"
         in: "path"
@@ -1420,10 +1432,13 @@ components:
     ServiceProviderStatus:
       type: "string"
       enum:
-      - "PENDING"
       - "APPROVED"
-      - "REJECTED"
       - "BANNED"
+    ServiceProviderRequestStatus:
+      type: "string"
+      enum:
+      - "PENDING"
+      - "REJECTED"
     ServiceCatalogItem:
       type: "object"
       properties:

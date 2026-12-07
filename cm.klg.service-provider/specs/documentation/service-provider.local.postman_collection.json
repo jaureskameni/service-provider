@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Z-Link · Service Provider API (local)",
-    "description": "Collection générée depuis specs/openapi/inbound/main.yml. Base locale: http://localhost:8085. Les requêtes protégées utilisent les variables de token de l’environnement; les exemples UUID doivent être remplacés par des IDs existants dans tes services. Le dossier « Admin · candidatures » contient la lecture de vérification (scope service-provider:verify). Le dossier « Admin · revue des photos » permet de consulter la file, examiner une demande, puis approuver ou rejeter la photo.",
+    "description": "Collection générée depuis specs/openapi/inbound/main.yml. Base locale: http://localhost:8085. Les requêtes protégées utilisent les variables de token de l’environnement; les exemples UUID doivent être remplacés par des IDs existants dans tes services. Le dossier « Admin · candidatures » contient le détail de demande (scope service-provider:verify) et la vérification d'identité (scope service-provider:read). Le dossier « Admin · revue des photos » permet de consulter la file, examiner une demande, puis approuver ou rejeter la photo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -463,7 +463,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/verification",
-            "description": "Retourne les informations du prestataire, ses services, son portfolio et les données privées de vérification. Pour un prestataire APPROVED, identityVerification est omis.\n\nAuthentification requise : ****** (scope service-provider:verify).",
+            "description": "Retourne les informations du prestataire, ses services, son portfolio et les données privées de vérification. Pour un prestataire APPROVED, identityVerification est omis.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read).",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -573,12 +573,12 @@
           ]
         },
         {
-          "name": "List pending requests [GET /service-providers/request]",
+          "name": "List service provider requests [GET /service-providers/request]",
           "request": {
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/service-providers/request?page={{page}}&limit={{limit}}",
-            "description": "Lists ServiceProvider records with status PENDING.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "description": "Lists service provider requests. Optional query status accepts PENDING or REJECTED; when omitted, both request statuses are returned. Example: /service-providers/request?status=REJECTED.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -610,7 +610,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/service-providers?page={{page}}&limit={{limit}}",
-            "description": "Lists approved and banned provider profiles, excluding pending/rejected requests.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "description": "Lists approved and banned provider profiles, excluding pending/rejected requests. Optional query status accepts APPROVED or BANNED; when omitted, both provider statuses are returned. Example: /service-providers?status=BANNED.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
             "auth": {
               "type": "bearer",
               "bearer": [

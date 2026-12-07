@@ -21,6 +21,7 @@ import cm.klg.service_provider.domain.service_provider.ServiceProvider;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderAlreadyExistsException;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderNotFoundException;
+import cm.klg.service_provider.domain.service_provider.ServiceProviderRequestStatus;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderWithPhoneNumberAlreadyExistsException;
 import cm.klg.service_provider.domain.service_provider.UserCityId;
@@ -113,18 +114,21 @@ public record ServiceProviderJpaRepository(
 
   @Override
   public PageData<ServiceProviderView1> loadAllProvidersAsView(
-      @NonNull PaginationFetchRequest pagination) {
+      @Nullable ServiceProviderStatus status, @NonNull PaginationFetchRequest pagination) {
     Pageable pageable = PageRequest.of(pagination.pageIndex(), pagination.limit());
-    return toPageData(serviceProviderSpringRepository.findAllProvidersAsView(pageable));
+    return toPageData(
+        serviceProviderSpringRepository.findAllProvidersByOptionalStatus(
+            status != null ? status.name() : null, pageable));
   }
 
   @Override
-  public PageData<ServiceProviderView1> loadAllByStatusAsView(
-      @NonNull ServiceProviderStatus serviceProviderStatus,
+  public PageData<ServiceProviderView1> loadAllByRequestStatusAsView(
+      @Nullable ServiceProviderRequestStatus requestStatus,
       @NonNull PaginationFetchRequest pagination) {
     Pageable pageable = PageRequest.of(pagination.pageIndex(), pagination.limit());
     return toPageData(
-        serviceProviderSpringRepository.findAllByStatus(serviceProviderStatus.name(), pageable));
+        serviceProviderSpringRepository.findAllRequestsByOptionalStatus(
+            requestStatus != null ? requestStatus.name() : null, pageable));
   }
 
   @Override
