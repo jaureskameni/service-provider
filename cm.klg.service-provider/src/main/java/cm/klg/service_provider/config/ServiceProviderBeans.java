@@ -26,6 +26,7 @@ import cm.klg.service_provider.application.usecase.GetAllMyServicesUseCase;
 import cm.klg.service_provider.application.usecase.GetAllServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.GetAllServiceTypesUseCase;
 import cm.klg.service_provider.application.usecase.GetMyFavoriteServiceProvidersUseCase;
+import cm.klg.service_provider.application.usecase.GetMyServiceProviderApplicationStatusUseCase;
 import cm.klg.service_provider.application.usecase.GetMyServiceProviderRequestUseCase;
 import cm.klg.service_provider.application.usecase.GetMyServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.GetProfileImageReviewUseCase;
@@ -161,6 +162,12 @@ public class ServiceProviderBeans implements TransactionBeansProvider {
   public GetMyServiceProviderRequestUseCase getMyServiceProviderRequestUseCase(
       ServiceProviderRepository serviceProviderRepository) {
     return new GetMyServiceProviderRequestUseCase(serviceProviderRepository);
+  }
+
+  @Bean
+  public GetMyServiceProviderApplicationStatusUseCase getMyServiceProviderApplicationStatusUseCase(
+      ServiceProviderRepository serviceProviderRepository) {
+    return new GetMyServiceProviderApplicationStatusUseCase(serviceProviderRepository);
   }
 
   @Bean

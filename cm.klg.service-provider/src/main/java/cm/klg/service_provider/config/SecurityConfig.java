@@ -59,6 +59,7 @@ public class SecurityConfig {
                     .requestMatchers(
                         HttpMethod.GET,
                         "/me/service-provider/request",
+                        "/me/service-provider/application-status",
                         "/me/service-provider/profile")
                     .authenticated()
                     .requestMatchers(

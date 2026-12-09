@@ -304,7 +304,6 @@ class ServiceProviderControllerTest {
     when(restMapper.toGetAllServiceProviderCommand(10, 0, null)).thenReturn(command);
     when(getAllServiceProviderUseCase.execute(command)).thenReturn(useCaseResponse);
     when(restMapper.toServiceProviderPaginateDTO(useCaseResponse)).thenReturn(paginateDTO);
-
     // When
     var result =
         // spotless:off

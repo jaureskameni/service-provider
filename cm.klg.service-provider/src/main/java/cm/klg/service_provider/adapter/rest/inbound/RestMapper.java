@@ -3,6 +3,7 @@ package cm.klg.service_provider.adapter.rest.inbound;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfolioItemRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreateProviderServiceDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.IdentityVerificationStatusDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderApplicationStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PhoneNumberDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PortfolioItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewIdentityVerificationDTO;
@@ -55,6 +56,7 @@ import cm.klg.service_provider.domain.service_provider.AboutProvider;
 import cm.klg.service_provider.domain.service_provider.CniRectoMediaId;
 import cm.klg.service_provider.domain.service_provider.CniVersoMediaId;
 import cm.klg.service_provider.domain.service_provider.IdentityDocuments;
+import cm.klg.service_provider.domain.service_provider.MyServiceProviderApplicationStatus;
 import cm.klg.service_provider.domain.service_provider.PortfolioItemDescription;
 import cm.klg.service_provider.domain.service_provider.PortfolioItemId;
 import cm.klg.service_provider.domain.service_provider.PortfolioItemMediaId;
@@ -89,6 +91,11 @@ import org.mapstruct.ReportingPolicy;
     injectionStrategy = InjectionStrategy.CONSTRUCTOR,
     unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface RestMapper {
+
+  default MyServiceProviderApplicationStatusDTO toMyServiceProviderApplicationStatusDTO(
+      MyServiceProviderApplicationStatus status) {
+    return MyServiceProviderApplicationStatusDTO.fromValue(status.name());
+  }
 
   default BecomeServiceProviderCommand toBecomeServiceProviderCommand(
       SubmitServiceProviderRequestDTO dto, UUID currentUserId) {
