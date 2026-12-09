@@ -1449,7 +1449,9 @@ components:
     ServiceProviderStatus:
       type: "string"
       enum:
+      - "PENDING"
       - "APPROVED"
+      - "REJECTED"
       - "BANNED"
     ServiceProviderRequestStatus:
       type: "string"
