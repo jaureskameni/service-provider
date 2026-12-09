@@ -96,6 +96,17 @@ public record ServiceProviderJpaRepository(
   }
 
   @Override
+  @Nullable
+  public ServiceProviderRequestStatus findRequestStatusByUserId(@NonNull UserId userId) {
+    return serviceProviderSpringRepository
+        .findByUserId(userId.value())
+        .map(ServiceProviderJpa::getStatus)
+        .filter(status -> "PENDING".equals(status) || "REJECTED".equals(status))
+        .map(ServiceProviderRequestStatus::valueOf)
+        .orElse(null);
+  }
+
+  @Override
   public void update(@NonNull ServiceProvider serviceProvider) {
     findAggregateById(serviceProvider.getId().value())
         .ifPresentOrElse(

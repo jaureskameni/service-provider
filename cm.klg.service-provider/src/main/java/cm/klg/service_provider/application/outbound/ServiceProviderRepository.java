@@ -36,6 +36,8 @@ public interface ServiceProviderRepository {
 
   ServiceProvider loadByUserId(UserId userId) throws ServiceProviderNotFoundException;
 
+  @Nullable ServiceProviderRequestStatus findRequestStatusByUserId(UserId userId);
+
   void update(ServiceProvider serviceProvider);
 
   PageData<ServiceProviderView1> loadAllProvidersAsView(

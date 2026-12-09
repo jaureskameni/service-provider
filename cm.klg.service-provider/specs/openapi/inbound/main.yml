@@ -5,6 +5,22 @@ info:
   description: "API for managing service provider"
   version: "0.0.1-SNAPSHOT"
 paths:
+  /me/service-provider/application-status:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Get my service provider application status"
+      description: "Returns NOT_APPLIED when the user has not submitted an application."
+      operationId: "getMyServiceProviderApplicationStatus"
+      security:
+      - bearerAuth: []
+      responses:
+        "200":
+          description: "Application status."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyServiceProviderApplicationStatus"
   /me/service-provider/request:
     post:
       tags:
@@ -1015,6 +1031,7 @@ components:
       - "PENDING"
       - "APPROVED"
       - "REJECTED"
+      - "BANNED"
     ServiceProviderVerification:
       x-class-extra-annotation: "@JsonInclude(JsonInclude.Include.NON_NULL)"
       type: "object"
@@ -1437,6 +1454,12 @@ components:
     ServiceProviderRequestStatus:
       type: "string"
       enum:
+      - "PENDING"
+      - "REJECTED"
+    MyServiceProviderApplicationStatus:
+      type: "string"
+      enum:
+      - "NOT_APPLIED"
       - "PENDING"
       - "REJECTED"
     ServiceCatalogItem:
