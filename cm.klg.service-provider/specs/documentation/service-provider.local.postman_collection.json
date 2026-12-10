@@ -530,13 +530,8 @@
           "name": "Reject request [PUT /service-provider/{serviceProviderId}/request/reject]",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/request/reject",
+            "header": [],
+            "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/request/reject?rejectionReason=NAME_MISMATCH",
             "description": "Moves the ServiceProvider request from PENDING to REJECTED.\n\nAuthentification requise : Bearer {{adminRejectToken}}.",
             "auth": {
               "type": "bearer",
@@ -547,15 +542,6 @@
                   "type": "string"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "\"NAME_MISMATCH\"",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": [],

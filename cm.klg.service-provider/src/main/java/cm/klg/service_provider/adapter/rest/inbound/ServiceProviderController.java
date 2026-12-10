@@ -12,6 +12,7 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreationRespon
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderApplicationStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PortfolioItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewPageDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.RejectionReasonDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
@@ -148,7 +149,8 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
-  public ResponseEntity<Void> rejectServiceProviderRequest(UUID requestId, String rejectionReason) {
+  public ResponseEntity<Void> rejectServiceProviderRequest(
+      UUID requestId, RejectionReasonDTO rejectionReason) {
     useCaseExecutor.runCommand(
         () ->
             rejectServiceProviderRequestUseCase.execute(
