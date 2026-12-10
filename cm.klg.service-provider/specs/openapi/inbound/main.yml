@@ -223,12 +223,11 @@ paths:
         schema:
           type: "string"
           format: "uuid"
-      requestBody:
+      - name: "rejectionReason"
+        in: "query"
         required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RejectionReason"
+        schema:
+          $ref: "#/components/schemas/RejectionReason"
       responses:
         "204":
           description: "Service provider status changed to REJECTED."

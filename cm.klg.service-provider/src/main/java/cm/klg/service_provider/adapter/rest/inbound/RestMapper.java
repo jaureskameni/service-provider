@@ -175,6 +175,10 @@ public interface RestMapper {
         .collect(Collectors.groupingBy(ServiceCatalogItemDTO::getCategory));
   }
 
+  default RejectionReason toRejectionReason(RejectionReasonDTO rejectionReason) {
+    return RejectionReason.valueOf(rejectionReason.name());
+  }
+
   default RejectionReason toRejectionReason(String rejectionReason) {
     return RejectionReason.valueOf(rejectionReason);
   }

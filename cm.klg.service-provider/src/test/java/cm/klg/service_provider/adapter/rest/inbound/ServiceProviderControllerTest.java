@@ -41,6 +41,7 @@ import cm.klg.service_provider.application.views.UserServiceView;
 import cm.klg.service_provider.domain.UserId;
 import cm.klg.service_provider.domain.service_provider.IdentityVerificationStatus;
 import cm.klg.service_provider.domain.service_provider.ProfileImageReviewStatus;
+import cm.klg.service_provider.domain.service_provider.RejectionReason;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import cm.klg.service_provider.domain.service_provider.UserCityId;
@@ -188,14 +189,14 @@ class ServiceProviderControllerTest {
   void rejectServiceProvider_shouldReturnNoContent_whenSuccessful() {
     // Given
     UUID spId = UUID.randomUUID();
-    String reasonDTO = "CNI_INVALID";
+    RejectionReason reasonDTO = RejectionReason.CNI_INVALID;
 
     // When & Then
     // spotless:off
     given()
             .standaloneSetup(objectUnderTest)
             .contentType(MediaType.APPLICATION_JSON)
-            .body(reasonDTO)
+            .queryParam("rejectionReason", reasonDTO)
     .when()
             .put("/service-provider/{serviceProviderId}/request/reject", spId)
     .then()
