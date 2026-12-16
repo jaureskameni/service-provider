@@ -164,10 +164,10 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   public ResponseEntity<ServiceProviderPaginateDTO> searchServiceProviders(
       UUID serviceTypeId,
       UUID cityId,
-      Integer limit,
       UUID districtId,
       UUID quarterId,
-      Integer page) {
+      Integer page,
+      Integer limit) {
     var result =
         useCaseExecutor.executeQuery(
             () ->

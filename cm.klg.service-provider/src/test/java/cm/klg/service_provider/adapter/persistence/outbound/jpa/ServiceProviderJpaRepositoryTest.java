@@ -116,6 +116,24 @@ class ServiceProviderJpaRepositoryTest {
   }
 
   @Test
+  void searchByLocationAndStatus_shouldPassNullFilters_whenNoCriteriaIsProvided() {
+    var pagination = new PaginationFetchRequest(20, 0);
+    var pageable = PageRequest.of(0, 20);
+
+    when(serviceProviderSpringRepository.searchIdsByLocationAndStatus(
+            null, null, null, null, "APPROVED", pageable))
+        .thenReturn(new PageImpl<>(List.of()));
+
+    var result =
+        objectUnderTest.searchByLocationAndStatus(
+            null, null, null, null, ServiceProviderStatus.APPROVED, pagination);
+
+    assertThat(result.total()).isZero();
+    verify(serviceProviderSpringRepository)
+        .searchIdsByLocationAndStatus(null, null, null, null, "APPROVED", pageable);
+  }
+
+  @Test
   void load_shouldReturnServiceProvider_whenFound() {
     // Given
     ServiceProviderId serviceProviderId = new ServiceProviderId(UUID.randomUUID());

@@ -186,6 +186,39 @@ class ServiceProviderControllerTest {
   }
 
   @Test
+  void searchServiceProviders_shouldReturnPaginatedProviders_whenQueryIsEmpty() {
+    var useCaseResponse = new SearchServiceProviderUseCase.Response(2L, List.of());
+    var paginateDTO = new ServiceProviderPaginateDTO().count(2L).serviceProvider(List.of());
+    var command =
+        new SearchServiceProviderUseCase.Command(
+            null, null, null, null, ServiceProviderStatus.APPROVED, 20, 0);
+
+    when(useCaseExecutor.executeQuery(any()))
+        .thenAnswer(invocation -> invocation.<Supplier<?>>getArgument(0).get());
+    when(restMapper.toSearchServiceProviderCommand(null, null, null, null, 0, 20))
+        .thenReturn(command);
+    when(searchServiceProviderUseCase.execute(command)).thenReturn(useCaseResponse);
+    when(restMapper.toServiceProviderPaginateDTO(useCaseResponse)).thenReturn(paginateDTO);
+
+    var result =
+        // spotless:off
+        given()
+                .standaloneSetup(objectUnderTest)
+                .contentType(MediaType.APPLICATION_JSON)
+        .when()
+                .get("/service-providers/search")
+        .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .as(ServiceProviderPaginateDTO.class);
+        // spotless:on
+
+    assertThat(result.getCount()).isEqualTo(2);
+    verify(restMapper).toSearchServiceProviderCommand(null, null, null, null, 0, 20);
+    verify(searchServiceProviderUseCase).execute(command);
+  }
+
+  @Test
   void rejectServiceProvider_shouldReturnNoContent_whenSuccessful() {
     // Given
     UUID spId = UUID.randomUUID();

@@ -34,8 +34,8 @@ public class SearchServiceProviderUseCase {
   }
 
   public record Command(
-      ServiceTypeId serviceTypeId,
-      UserCityId cityId,
+      @Nullable ServiceTypeId serviceTypeId,
+      @Nullable UserCityId cityId,
       @Nullable UserDistrictId districtId,
       @Nullable UserQuarterId quarterId,
       ServiceProviderStatus status,

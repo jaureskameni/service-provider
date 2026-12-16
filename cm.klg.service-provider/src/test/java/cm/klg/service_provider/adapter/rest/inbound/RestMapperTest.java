@@ -206,6 +206,21 @@ class RestMapperTest {
     assertThat(command.quarterId().value()).isEqualTo(quarterId);
     assertThat(command.status()).isEqualTo(ServiceProviderStatus.APPROVED);
     assertThat(command.limit()).isEqualTo(10);
+    assertThat(command.pageIndex()).isEqualTo(1);
+  }
+
+  @Test
+  void toSearchServiceProviderCommand_shouldDefaultPaginationAndOmitMissingFilters() {
+    SearchServiceProviderUseCase.Command command =
+        objectUnderTest.toSearchServiceProviderCommand(null, null, null, null, null, null);
+
+    assertThat(command.serviceTypeId()).isNull();
+    assertThat(command.cityId()).isNull();
+    assertThat(command.districtId()).isNull();
+    assertThat(command.quarterId()).isNull();
+    assertThat(command.status()).isEqualTo(ServiceProviderStatus.APPROVED);
+    assertThat(command.limit()).isEqualTo(20);
+    assertThat(command.pageIndex()).isEqualTo(0);
   }
 
   @Test
