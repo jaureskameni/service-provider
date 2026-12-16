@@ -327,8 +327,8 @@ public interface RestMapper {
       Integer page,
       Integer limit) {
     return new SearchServiceProviderUseCase.Command(
-        new ServiceTypeId(serviceTypeId),
-        new UserCityId(cityId),
+        serviceTypeId != null ? new ServiceTypeId(serviceTypeId) : null,
+        cityId != null ? new UserCityId(cityId) : null,
         districtId != null ? new UserDistrictId(districtId) : null,
         quarterId != null ? new UserQuarterId(quarterId) : null,
         ServiceProviderStatus.APPROVED, // Default search status

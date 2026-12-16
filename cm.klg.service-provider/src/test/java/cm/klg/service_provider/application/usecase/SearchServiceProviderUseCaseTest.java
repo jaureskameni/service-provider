@@ -94,4 +94,26 @@ class SearchServiceProviderUseCaseTest {
     verify(serviceProviderRepository)
         .searchByLocationAndStatus(serviceTypeId, cityId, null, null, null, pagination);
   }
+
+  @Test
+  void execute_shouldReturnAllApprovedProviders_whenNoFilterIsProvided() {
+    var pagination = new PaginationFetchRequest(20, 0);
+    var pageData = new PageData<>(2L, List.of(serviceProviderView));
+
+    when(serviceProviderRepository.searchByLocationAndStatus(
+            null, null, null, null, ServiceProviderStatus.APPROVED, pagination))
+        .thenReturn(pageData);
+
+    var command =
+        new SearchServiceProviderUseCase.Command(
+            null, null, null, null, ServiceProviderStatus.APPROVED, 20, 0);
+
+    var result = objectUnderTest.execute(command);
+
+    assertThat(result.count()).isEqualTo(2L);
+    assertThat(result.serviceProviderViews()).isEqualTo(pageData.elements());
+    verify(serviceProviderRepository)
+        .searchByLocationAndStatus(
+            null, null, null, null, ServiceProviderStatus.APPROVED, pagination);
+  }
 }

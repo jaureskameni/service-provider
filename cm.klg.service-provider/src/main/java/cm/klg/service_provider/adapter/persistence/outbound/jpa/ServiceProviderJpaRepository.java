@@ -144,8 +144,8 @@ public record ServiceProviderJpaRepository(
 
   @Override
   public PageData<ServiceProviderView1> searchByLocationAndStatus(
-      @NonNull ServiceTypeId serviceTypeId,
-      @NonNull UserCityId cityId,
+      @Nullable ServiceTypeId serviceTypeId,
+      @Nullable UserCityId cityId,
       @Nullable UserDistrictId districtId,
       @Nullable UserQuarterId quarterId,
       @NonNull ServiceProviderStatus status,
@@ -153,8 +153,8 @@ public record ServiceProviderJpaRepository(
     Pageable pageable = PageRequest.of(pagination.pageIndex(), pagination.limit());
     return toPageData(
         serviceProviderSpringRepository.searchIdsByLocationAndStatus(
-            serviceTypeId.value(),
-            cityId.value(),
+            serviceTypeId != null ? serviceTypeId.value() : null,
+            cityId != null ? cityId.value() : null,
             districtId != null ? districtId.value() : null,
             quarterId != null ? quarterId.value() : null,
             status.name(),

@@ -241,19 +241,21 @@ paths:
       - "ServiceProvider"
       summary: "Search providers with location priority"
       description: "Search providers with location priority (Quarter > District >\
-        \ City). Only APPROVED providers are returned. Phone number and email are\
-        \ omitted from public search and detail responses."
+        \ City). Only APPROVED providers are returned. When serviceTypeId, cityId,\
+        \ districtId and quarterId are omitted, every APPROVED provider is returned,\
+        \ paginated. page defaults to 0 and limit defaults to 20. Phone number and\
+        \ email are omitted from public search and detail responses."
       operationId: "searchServiceProviders"
       parameters:
       - name: "serviceTypeId"
         in: "query"
-        required: true
+        required: false
         schema:
           type: "string"
           format: "uuid"
       - name: "cityId"
         in: "query"
-        required: true
+        required: false
         schema:
           type: "string"
           format: "uuid"
@@ -275,12 +277,14 @@ paths:
         schema:
           type: "integer"
           minimum: "0"
+          default: 0
       - name: "limit"
         in: "query"
-        required: true
+        required: false
         schema:
           type: "integer"
           minimum: "10"
+          default: 20
       responses:
         "200":
           description: "Successful operation"

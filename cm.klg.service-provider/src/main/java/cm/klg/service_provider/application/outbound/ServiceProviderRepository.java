@@ -47,8 +47,8 @@ public interface ServiceProviderRepository {
       @Nullable ServiceProviderRequestStatus requestStatus, PaginationFetchRequest pagination);
 
   PageData<ServiceProviderView1> searchByLocationAndStatus(
-      ServiceTypeId serviceTypeId,
-      UserCityId cityId,
+      @Nullable ServiceTypeId serviceTypeId,
+      @Nullable UserCityId cityId,
       @Nullable UserDistrictId districtId,
       @Nullable UserQuarterId quarterId,
       ServiceProviderStatus status,

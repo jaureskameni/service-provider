@@ -71,13 +71,16 @@ public interface ServiceProviderSpringRepository
           """
           SELECT s
           FROM ServiceProviderJpa s
-          WHERE s.city = :cityId
-            AND s.status = :status
-            AND EXISTS (
+          WHERE s.status = :status
+            AND (:cityId IS NULL OR s.city = :cityId)
+            AND (
+              :serviceTypeId IS NULL
+              OR EXISTS (
                 SELECT 1
                 FROM UserServiceJpa us
                 WHERE us.serviceProvider = s
                   AND us.id.serviceTypeId = :serviceTypeId
+              )
             )
           ORDER BY
             CASE
@@ -91,13 +94,16 @@ public interface ServiceProviderSpringRepository
           """
           SELECT COUNT(s)
           FROM ServiceProviderJpa s
-          WHERE s.city = :cityId
-            AND s.status = :status
-            AND EXISTS (
+          WHERE s.status = :status
+            AND (:cityId IS NULL OR s.city = :cityId)
+            AND (
+              :serviceTypeId IS NULL
+              OR EXISTS (
                 SELECT 1
                 FROM UserServiceJpa us
                 WHERE us.serviceProvider = s
                   AND us.id.serviceTypeId = :serviceTypeId
+              )
             )
           """)
   Page<@NonNull ServiceProviderJpa> searchIdsByLocationAndStatus(
