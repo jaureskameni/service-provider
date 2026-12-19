@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Z-Link · Service Provider API (local)",
-    "description": "Collection générée depuis specs/openapi/inbound/main.yml. Base locale: http://localhost:8085. Les requêtes protégées utilisent les variables de token de l’environnement; les exemples UUID doivent être remplacés par des IDs existants dans tes services. Le dossier « Admin · candidatures » contient le détail de demande (scope service-provider:verify) et la vérification d'identité (scope service-provider:read). Le dossier « Admin · revue des photos » permet de consulter la file, examiner une demande, puis approuver ou rejeter la photo.",
+    "description": "Collection générée depuis specs/openapi/inbound/main.yml. Base locale: http://localhost:8085. Les requêtes protégées utilisent les variables de token de l’environnement; les exemples UUID doivent être remplacés par des IDs existants dans tes services. Le dossier « Admin · candidatures » utilise le scope service-provider:read pour lire les demandes et leurs données d'identité. Le dossier « Admin · revue des photos » permet de consulter la file, examiner une demande, puis approuver ou rejeter la photo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -389,13 +389,13 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/service-provider/{{serviceProviderId}}/request",
-            "description": "Returns the ServiceProvider currently representing the request, including private identity data for admin review.\n\nAuthentification requise : Bearer {{adminVerifyToken}} (scope service-provider:verify).",
+            "description": "Returns the ServiceProvider currently representing the request, including private identity data for admin review.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read).",
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{adminVerifyToken}}",
+                  "value": "{{adminReadToken}}",
                   "type": "string"
                 }
               ]
@@ -411,8 +411,8 @@
                   "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });",
                   "if (pm.response.code === 200) {",
                   "  const body = pm.response.json();",
-                  "  pm.test(\"Identité absente si prestataire APPROVED\", function () {",
-                  "    if (body.status === \"APPROVED\") pm.expect(body).not.to.have.property(\"identityVerification\");",
+                  "  pm.test(\"Le dossier identité est inclus dans le détail admin\", function () {",
+                  "    if (body.status === \"APPROVED\") pm.expect(body.identityVerification).to.exist;",
                   "  });",
                   "}"
                 ]
@@ -448,45 +448,8 @@
                   "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });",
                   "if (pm.response.code === 200) {",
                   "  const body = pm.response.json();",
-                  "  pm.test(\"Identité absente si prestataire APPROVED\", function () {",
-                  "    if (body.status === \"APPROVED\") pm.expect(body).not.to.have.property(\"identityVerification\");",
-                  "  });",
-                  "}"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get provider identity verification [GET /service-providers/{serviceProviderId}/verification]",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/service-providers/{{serviceProviderId}}/verification",
-            "description": "Retourne les informations du prestataire, ses services, son portfolio et les données privées de vérification. Pour un prestataire APPROVED, identityVerification est omis.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read).",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{adminVerifyToken}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });",
-                  "if (pm.response.code === 200) {",
-                  "  const body = pm.response.json();",
-                  "  pm.test(\"Identité absente si prestataire APPROVED\", function () {",
-                  "    if (body.status === \"APPROVED\") pm.expect(body).not.to.have.property(\"identityVerification\");",
+                  "  pm.test(\"Le dossier identité est inclus dans le détail admin\", function () {",
+                  "    if (body.status === \"APPROVED\") pm.expect(body.identityVerification).to.exist;",
                   "  });",
                   "}"
                 ]
@@ -591,12 +554,76 @@
           ]
         },
         {
+          "name": "Count service provider requests [GET /service-providers/request/count]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/request/count",
+            "description": "Counts all requests when status is omitted. Optional status accepts PENDING or REJECTED, for example /service-providers/request/count?status=PENDING.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accepted = [200];",
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "List actual service providers [GET /service-providers]",
           "request": {
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/service-providers?page={{page}}&limit={{limit}}",
-            "description": "Lists approved and banned provider profiles, excluding pending/rejected requests. Optional query status accepts APPROVED or BANNED; when omitted, both provider statuses are returned. Example: /service-providers?status=BANNED.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "description": "Lists all service provider records. Optional query status accepts PENDING, REJECTED, APPROVED or BANNED; when omitted, all statuses are returned. Example: /service-providers?status=BANNED.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accepted = [200];",
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count service providers [GET /service-providers/count]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/count",
+            "description": "Counts all service provider records when status is omitted. Optional status accepts PENDING, REJECTED, APPROVED or BANNED, for example /service-providers/count?status=APPROVED.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -698,6 +725,38 @@
             "header": [],
             "url": "{{baseUrl}}/service-providers/profile-image-reviews?page={{page}}&limit={{limit}}",
             "description": "Liste paginée des photos en attente de validation, avec totalElements pour afficher un compteur dans l’interface admin. Consulter ensuite le détail avec le serviceProviderId retourné.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accepted = [200];",
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.expect(accepted).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count pending photo reviews [GET /service-providers/profile-image-reviews/count]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/profile-image-reviews/count",
+            "description": "Counts profile photo change requests awaiting admin review.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
             "auth": {
               "type": "bearer",
               "bearer": [

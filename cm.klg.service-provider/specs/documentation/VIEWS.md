@@ -64,7 +64,7 @@ n'existe pas de vérification associée.
 | `updatedAt`                  | `LocalDateTime`                      | Date de dernière mise à jour                                    |
 | `services`                   | `List<UserServiceView>`              | Services proposés                                               |
 | `portfolios`                 | `List<PortfolioView>`                | Éléments du portfolio                                           |
-| `identityVerification`       | `Nullable<IdentityVerificationView>` | Vérification d'identité, masquée si le prestataire est approuvé |
+| `identityVerification`       | `Nullable<IdentityVerificationView>` | Vérification d'identité, présente dans le détail admin quel que soit le statut |
 
 Opérations principales : `GET /me/service-provider/profile`,
 `GET /service-provider/{serviceProviderId}/request` et
@@ -72,12 +72,10 @@ Opérations principales : `GET /me/service-provider/profile`,
 
 ### `ServiceProviderVerificationView`
 
-Vue dédiée à l'examen de vérification, retournée par
-`GET /service-providers/{serviceProviderId}/verification` (scope
-`service-provider:verify`). Elle contient les mêmes informations générales,
-services et portfolio que la vue détaillée, mais sans champ
-`identityVerificationStatus`. Les données `identityVerification` sont omises
-pour un prestataire `APPROVED`.
+Vue détaillée retournée par `GET /service-provider/{serviceProviderId}/request`
+et `GET /service-providers/{serviceProviderId}`. Elle contient les informations
+du compte et du profil, ainsi que la vérification d'identité pour tous les statuts.
+Les services et le portfolio se chargent via leurs endpoints dédiés.
 
 | Champ                      | Type                                 | Signification                                                    |
 |----------------------------|--------------------------------------|------------------------------------------------------------------|
@@ -119,7 +117,7 @@ les éléments d'identité nécessaires à la revue.
 | `districtId`                  | `UUID`                      | Identifiant du district                              |
 | `quarterId`                   | `Nullable<UUID>`            | Identifiant du quartier                              |
 | `about`                       | `Nullable<String>`          | Présentation du prestataire                          |
-| `status`                      | `ServiceProviderStatus`     | Statut de la candidature                             |
+| `status`                      | `ServiceProviderStatus`     | Statut global du prestataire ou de sa candidature  |
 | `profileImageId`              | `UUID`                      | Identifiant de la photo de profil actuelle           |
 | `pendingProfileImageId`       | `UUID`                      | Identifiant de la photo en attente                   |
 | `profileImageReviewStatus`    | `ProfileImageReviewStatus`  | Statut de revue de la photo                          |
@@ -145,7 +143,7 @@ la vérification d'identité.
 | `cityId`                   | `UUID`                     | Identifiant de la ville                   |
 | `districtId`               | `UUID`                     | Identifiant du district                   |
 | `quarterId`                | `Nullable<UUID>`           | Identifiant du quartier                   |
-| `status`                   | `ServiceProviderStatus`    | Statut de la candidature                  |
+| `status`                   | `ServiceProviderStatus`    | Statut global du prestataire ou de sa candidature |
 | `currentProfileImageId`    | `UUID`                     | Identifiant de la photo actuelle          |
 | `pendingProfileImageId`    | `UUID`                     | Identifiant de la photo à examiner        |
 | `profileImageReviewStatus` | `ProfileImageReviewStatus` | Statut de revue de la photo               |
@@ -248,8 +246,9 @@ REST.
 
 ## Règles de confidentialité
 
-- `ServiceProviderView2` et `ServiceProviderVerificationView` n'exposent pas
-  `identityVerification` pour un prestataire `APPROVED`.
+- `ServiceProviderView2` n'expose pas `identityVerification` pour un prestataire
+  `APPROVED`. Le détail administratif (`ServiceProviderVerificationView`) expose
+  les références CNI pour tous les statuts.
 - `ServiceProviderView1` et `ProfileImageReviewSummaryView` ne contiennent
   aucune donnée détaillée de vérification d'identité.
 - Les contrôles d'accès des endpoints s'appliquent en complément de ces vues;

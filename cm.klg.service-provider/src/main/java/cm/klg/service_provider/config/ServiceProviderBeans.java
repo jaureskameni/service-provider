@@ -16,6 +16,9 @@ import cm.klg.service_provider.application.usecase.ApproveProfileImageUseCase;
 import cm.klg.service_provider.application.usecase.ApproveServiceProviderRequestUseCase;
 import cm.klg.service_provider.application.usecase.BanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.BecomeServiceProviderUseCase;
+import cm.klg.service_provider.application.usecase.CountAllServiceProvidersUseCase;
+import cm.klg.service_provider.application.usecase.CountPendingProfileImageReviewsUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProviderRequestsUseCase;
 import cm.klg.service_provider.application.usecase.CreateNewProviderClientUseCase;
 import cm.klg.service_provider.application.usecase.CreateNewUserUseCase;
 import cm.klg.service_provider.application.usecase.DeletePortfolioItemUseCase;
@@ -174,6 +177,24 @@ public class ServiceProviderBeans implements TransactionBeansProvider {
   public GetServiceProviderRequestsUseCase getServiceProviderRequestsUseCase(
       ServiceProviderRepository serviceProviderRepository) {
     return new GetServiceProviderRequestsUseCase(serviceProviderRepository);
+  }
+
+  @Bean
+  public CountServiceProviderRequestsUseCase countServiceProviderRequestsUseCase(
+      ServiceProviderRepository serviceProviderRepository) {
+    return new CountServiceProviderRequestsUseCase(serviceProviderRepository);
+  }
+
+  @Bean
+  public CountPendingProfileImageReviewsUseCase countPendingProfileImageReviewsUseCase(
+      ServiceProviderRepository serviceProviderRepository) {
+    return new CountPendingProfileImageReviewsUseCase(serviceProviderRepository);
+  }
+
+  @Bean
+  public CountAllServiceProvidersUseCase countAllServiceProvidersUseCase(
+      ServiceProviderRepository serviceProviderRepository) {
+    return new CountAllServiceProvidersUseCase(serviceProviderRepository);
   }
 
   @Bean

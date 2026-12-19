@@ -7,8 +7,8 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfoli
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PhoneNumberDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewQueueItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceCatalogItemDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderAdminDetailsDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceTypeDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
@@ -44,7 +44,7 @@ class RestMapperTest {
 
   @Test
   void serviceProviderVerificationDTO_omitsIdentityWhenItIsNull() throws Exception {
-    var dto = new ServiceProviderVerificationDTO().identityVerification(null);
+    var dto = new ServiceProviderAdminDetailsDTO().identityVerification(null);
 
     var json = new ObjectMapper().readTree(new ObjectMapper().writeValueAsString(dto));
 

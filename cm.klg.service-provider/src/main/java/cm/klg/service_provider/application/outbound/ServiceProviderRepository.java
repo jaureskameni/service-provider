@@ -43,8 +43,14 @@ public interface ServiceProviderRepository {
   PageData<ServiceProviderView1> loadAllProvidersAsView(
       @Nullable ServiceProviderStatus status, PaginationFetchRequest pagination);
 
+  long countProviders(@Nullable ServiceProviderStatus status);
+
   PageData<ServiceProviderView1> loadAllByRequestStatusAsView(
       @Nullable ServiceProviderRequestStatus requestStatus, PaginationFetchRequest pagination);
+
+  long countRequests(@Nullable ServiceProviderRequestStatus requestStatus);
+
+  long countPendingProfileImageReviews();
 
   PageData<ServiceProviderView1> searchByLocationAndStatus(
       @Nullable ServiceTypeId serviceTypeId,

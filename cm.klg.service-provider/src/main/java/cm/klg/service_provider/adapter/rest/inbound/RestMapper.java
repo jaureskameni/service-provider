@@ -1,5 +1,6 @@
 package cm.klg.service_provider.adapter.rest.inbound;
 
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CountDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfolioItemRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreateProviderServiceDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.IdentityVerificationStatusDTO;
@@ -14,13 +15,13 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageRe
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewSubmissionDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.RejectionReasonDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceCatalogItemDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderAdminDetailsDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRequestStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderStatusDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderRequestDTO;
@@ -91,6 +92,10 @@ import org.mapstruct.ReportingPolicy;
     injectionStrategy = InjectionStrategy.CONSTRUCTOR,
     unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface RestMapper {
+
+  default CountDTO toCountDTO(long count) {
+    return new CountDTO().count(count);
+  }
 
   default MyServiceProviderApplicationStatusDTO toMyServiceProviderApplicationStatusDTO(
       MyServiceProviderApplicationStatus status) {
@@ -183,9 +188,9 @@ public interface RestMapper {
     return RejectionReason.valueOf(rejectionReason);
   }
 
-  default ServiceProviderVerificationDTO toServiceProviderVerificationDTO(
+  default ServiceProviderAdminDetailsDTO toServiceProviderAdminDetailsDTO(
       ServiceProviderVerificationView provider) {
-    return new ServiceProviderVerificationDTO()
+    return new ServiceProviderAdminDetailsDTO()
         .id(provider.id())
         .userId(provider.userId())
         .user(toUserProfileDTO(provider.user()))
@@ -207,9 +212,7 @@ public interface RestMapper {
                 ? toProfileImageReviewIdentityVerificationDTO(provider.identityVerification())
                 : null)
         .createdAt(provider.createdAt())
-        .updatedAt(provider.updatedAt())
-        .services(toUserServiceDTOs(provider.services()))
-        .portfolios(provider.portfolios().stream().map(this::toPortfolioItemDTO).toList());
+        .updatedAt(provider.updatedAt());
   }
 
   default ProfileImageReviewPageDTO toProfileImageReviewPageDTO(

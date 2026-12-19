@@ -47,13 +47,16 @@ public interface ServiceProviderSpringRepository
   @Query(
       value =
           "SELECT s FROM ServiceProviderJpa s WHERE"
-              + " ((:status IS NULL AND s.status IN ('APPROVED', 'BANNED')) OR s.status = :status)"
+              + " (:status IS NULL OR s.status = :status)"
               + " ORDER BY s.createdAt DESC",
       countQuery =
           "SELECT COUNT(s) FROM ServiceProviderJpa s WHERE"
-              + " ((:status IS NULL AND s.status IN ('APPROVED', 'BANNED')) OR s.status = :status)")
+              + " (:status IS NULL OR s.status = :status)")
   Page<@NonNull ServiceProviderJpa> findAllProvidersByOptionalStatus(
       @Param("status") String status, Pageable pageable);
+
+  @Query("SELECT COUNT(s) FROM ServiceProviderJpa s WHERE (:status IS NULL OR s.status = :status)")
+  long countProvidersByOptionalStatus(@Param("status") String status);
 
   @Query(
       value =
@@ -65,6 +68,13 @@ public interface ServiceProviderSpringRepository
               + " ('PENDING', 'REJECTED')) OR s.status = :status)")
   Page<@NonNull ServiceProviderJpa> findAllRequestsByOptionalStatus(
       @Param("status") String status, Pageable pageable);
+
+  @Query(
+      "SELECT COUNT(s) FROM ServiceProviderJpa s WHERE"
+          + " ((:status IS NULL AND s.status IN ('PENDING', 'REJECTED')) OR s.status = :status)")
+  long countRequestsByOptionalStatus(@Param("status") String status);
+
+  long countByProfileImageReviewStatus(String profileImageReviewStatus);
 
   @Query(
       value =

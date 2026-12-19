@@ -558,10 +558,7 @@ public interface JpaMapper {
   }
 
   default ServiceProviderVerificationView toServiceProviderVerificationView(
-      ServiceProviderJpa serviceProviderJpa,
-      UserJpa userJpa,
-      List<UserServiceView> services,
-      List<PortfolioItemJpa> portfolioItems) {
+      ServiceProviderJpa serviceProviderJpa, UserJpa userJpa) {
     return new ServiceProviderVerificationView(
         serviceProviderJpa.getId(),
         serviceProviderJpa.getUserId(),
@@ -589,11 +586,7 @@ public interface JpaMapper {
             : ProfileImageReviewStatus.NONE,
         serviceProviderJpa.getCreatedAt(),
         serviceProviderJpa.getUpdatedAt(),
-        services,
-        portfolioItems.stream().map(this::toPortfolioView).toList(),
-        ServiceProviderStatus.APPROVED.name().equals(serviceProviderJpa.getStatus())
-            ? null
-            : toIdentityVerificationView(serviceProviderJpa.getIdentityVerification()));
+        toIdentityVerificationView(serviceProviderJpa.getIdentityVerification()));
   }
 
   default ServiceProviderViews.ServiceProviderView3 toServiceProviderView3(
