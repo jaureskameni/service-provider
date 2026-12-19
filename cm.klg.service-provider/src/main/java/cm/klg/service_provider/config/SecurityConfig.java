@@ -91,8 +91,13 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
                     .requestMatchers(HttpMethod.GET, "/service-providers/request")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/service-providers/request/count",
+                        "/service-providers/profile-image-reviews/count")
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
                     .requestMatchers(HttpMethod.GET, SERVICE_PROVIDER_REQUEST_ID_PATH)
-                    .hasAuthority(Scopes.SERVICE_PROVIDER_VERIFY)
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_READ)
                     .requestMatchers(HttpMethod.GET, "/service-providers/profile-image-reviews")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
                     .requestMatchers(HttpMethod.GET, SERVICE_PROVIDER_ID_PATH)
@@ -100,8 +105,6 @@ public class SecurityConfig {
                     .requestMatchers(
                         HttpMethod.GET, SERVICE_PROVIDER_ID_PATH + "/profile-image-review")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
-                    .requestMatchers(HttpMethod.GET, SERVICE_PROVIDER_ID_PATH + "/verification")
-                    .hasAuthority(Scopes.SERVICE_PROVIDER_READ)
                     .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_REQUEST_ID_PATH + "/approve")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_APPROVE)
                     .requestMatchers(HttpMethod.PUT, SERVICE_PROVIDER_REQUEST_ID_PATH + "/reject")

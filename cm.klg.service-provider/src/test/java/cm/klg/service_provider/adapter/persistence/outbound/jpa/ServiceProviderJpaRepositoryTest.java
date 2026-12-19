@@ -205,7 +205,7 @@ class ServiceProviderJpaRepositoryTest {
   }
 
   @Test
-  void loadForVerification_shouldLoadProviderAndIdentityRelations() {
+  void loadForVerification_shouldLoadProviderAndIdentityWithoutServicesOrPortfolio() {
     var providerId = ServiceProviderId.generate();
     var userId = UUID.randomUUID();
     var providerJpa = new ServiceProviderJpa();
@@ -213,26 +213,23 @@ class ServiceProviderJpaRepositoryTest {
     providerJpa.setUserId(userId);
     var userJpa = new UserJpa();
     userJpa.setId(userId);
-    var services = List.<UserServiceView>of();
     var expectedView = mock(ServiceProviderVerificationView.class);
 
     when(serviceProviderSpringRepository.findForVerificationById(providerId.value()))
         .thenReturn(Optional.of(providerJpa));
     when(userSpringRepository.findById(userId)).thenReturn(Optional.of(userJpa));
-    when(serviceProviderSpringRepository.findUserServicesByServiceProviderId(providerId.value()))
-        .thenReturn(List.of());
-    when(serviceTypeSpringRepository.findAllById(List.of())).thenReturn(List.of());
-    when(jpaMapper.toUserServiceViews(List.of(), List.of())).thenReturn(services);
-    when(serviceProviderSpringRepository.findPortfolioItemsByServiceProviderId(providerId.value()))
-        .thenReturn(List.of());
-    when(jpaMapper.toServiceProviderVerificationView(providerJpa, userJpa, services, List.of()))
+    when(jpaMapper.toServiceProviderVerificationView(providerJpa, userJpa))
         .thenReturn(expectedView);
 
     var result = objectUnderTest.loadForVerification(providerId);
 
     assertThat(result).isSameAs(expectedView);
     verify(serviceProviderSpringRepository).findForVerificationById(providerId.value());
-    verify(jpaMapper).toServiceProviderVerificationView(providerJpa, userJpa, services, List.of());
+    verify(jpaMapper).toServiceProviderVerificationView(providerJpa, userJpa);
+    verify(serviceProviderSpringRepository, never())
+        .findUserServicesByServiceProviderId(providerId.value());
+    verify(serviceProviderSpringRepository, never())
+        .findPortfolioItemsByServiceProviderId(providerId.value());
   }
 
   @Test

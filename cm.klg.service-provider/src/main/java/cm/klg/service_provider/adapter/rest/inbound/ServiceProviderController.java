@@ -6,6 +6,7 @@ import static org.springframework.http.HttpStatus.OK;
 import cm.klg.common.base.adapter.inbound.rest.WithAuthenticationSupport;
 import cm.klg.common.base.transaction.UseCaseExecutor;
 import cm.klg.generated.service.provider.adapter.rest.inbound.api.ServiceProviderApi;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CountDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfolioItemRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreateProviderServiceDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreationResponseDTO;
@@ -13,13 +14,13 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProvi
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PortfolioItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewPageDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.RejectionReasonDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderAdminDetailsDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPaginateDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderRequestStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderStatusDTO;
-import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderVerificationDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderRequestDTO;
@@ -30,6 +31,9 @@ import cm.klg.service_provider.application.usecase.ApproveProfileImageUseCase;
 import cm.klg.service_provider.application.usecase.ApproveServiceProviderRequestUseCase;
 import cm.klg.service_provider.application.usecase.BanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.BecomeServiceProviderUseCase;
+import cm.klg.service_provider.application.usecase.CountAllServiceProvidersUseCase;
+import cm.klg.service_provider.application.usecase.CountPendingProfileImageReviewsUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProviderRequestsUseCase;
 import cm.klg.service_provider.application.usecase.DeletePortfolioItemUseCase;
 import cm.klg.service_provider.application.usecase.DeleteProviderServiceUseCase;
 import cm.klg.service_provider.application.usecase.GetAllMyPortfolioUseCase;
@@ -87,6 +91,9 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   private final GetMyServiceProviderApplicationStatusUseCase
       getMyServiceProviderApplicationStatusUseCase;
   private final GetServiceProviderRequestsUseCase getServiceProviderRequestsUseCase;
+  private final CountServiceProviderRequestsUseCase countServiceProviderRequestsUseCase;
+  private final CountPendingProfileImageReviewsUseCase countPendingProfileImageReviewsUseCase;
+  private final CountAllServiceProvidersUseCase countAllServiceProvidersUseCase;
   private final GetServiceProviderRequestDetailsUseCase getServiceProviderRequestDetailsUseCase;
   private final GetServiceProviderVerificationUseCase getServiceProviderVerificationUseCase;
   private final GetProfileImageReviewsUseCase getProfileImageReviewsUseCase;
@@ -260,17 +267,6 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
-  public ResponseEntity<ServiceProviderVerificationDTO> getServiceProviderVerification(
-      UUID serviceProviderId) {
-    var providerView =
-        useCaseExecutor.executeQuery(
-            () ->
-                getServiceProviderVerificationUseCase.execute(
-                    ServiceProviderId.from(serviceProviderId)));
-    return ResponseEntity.ok(restMapper.toServiceProviderVerificationDTO(providerView));
-  }
-
-  @Override
   public ResponseEntity<Void> updateMyServiceProviderRequest(UpdateServiceProviderRequestDTO dto) {
     useCaseExecutor.runCommand(
         () ->
@@ -351,6 +347,19 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
+  public ResponseEntity<CountDTO> countAllServiceProviders(ServiceProviderStatusDTO status) {
+    var count =
+        useCaseExecutor.executeQuery(
+            () ->
+                countAllServiceProvidersUseCase.execute(
+                    status != null
+                        ? cm.klg.service_provider.domain.service_provider.ServiceProviderStatus
+                            .valueOf(status.getValue())
+                        : null));
+    return ResponseEntity.ok(restMapper.toCountDTO(count));
+  }
+
+  @Override
   public ResponseEntity<ServiceProviderPaginateDTO> getServiceProviderRequests(
       Integer limit, Integer page, ServiceProviderRequestStatusDTO status) {
     var result =
@@ -364,25 +373,42 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   }
 
   @Override
-  public ResponseEntity<ServiceProviderVerificationDTO> getServiceProviderRequest(
+  public ResponseEntity<CountDTO> countServiceProviderRequests(
+      ServiceProviderRequestStatusDTO status) {
+    var count =
+        useCaseExecutor.executeQuery(
+            () ->
+                countServiceProviderRequestsUseCase.execute(
+                    restMapper.toServiceProviderRequestStatus(status)));
+    return ResponseEntity.ok(restMapper.toCountDTO(count));
+  }
+
+  @Override
+  public ResponseEntity<CountDTO> countProfileImageReviews() {
+    var count = useCaseExecutor.executeQuery(countPendingProfileImageReviewsUseCase::execute);
+    return ResponseEntity.ok(restMapper.toCountDTO(count));
+  }
+
+  @Override
+  public ResponseEntity<ServiceProviderAdminDetailsDTO> getServiceProviderRequest(
       UUID serviceProviderId) {
     var result =
         useCaseExecutor.executeQuery(
             () ->
                 getServiceProviderRequestDetailsUseCase.execute(
                     ServiceProviderId.from(serviceProviderId)));
-    return ResponseEntity.ok(restMapper.toServiceProviderVerificationDTO(result));
+    return ResponseEntity.ok(restMapper.toServiceProviderAdminDetailsDTO(result));
   }
 
   @Override
-  public ResponseEntity<ServiceProviderVerificationDTO> getServiceProviderDetails(
+  public ResponseEntity<ServiceProviderAdminDetailsDTO> getServiceProviderDetails(
       UUID serviceProviderId) {
     var result =
         useCaseExecutor.executeQuery(
             () ->
                 getServiceProviderVerificationUseCase.execute(
                     ServiceProviderId.from(serviceProviderId)));
-    return ResponseEntity.ok(restMapper.toServiceProviderVerificationDTO(result));
+    return ResponseEntity.ok(restMapper.toServiceProviderAdminDetailsDTO(result));
   }
 
   @Override

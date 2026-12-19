@@ -69,8 +69,6 @@ public interface ServiceProviderViews {
       ProfileImageReviewStatus profileImageReviewStatus,
       LocalDateTime createdAt,
       LocalDateTime updatedAt,
-      List<UserServiceView> services,
-      List<PortfolioView> portfolios,
       @Nullable IdentityVerificationView identityVerification) {}
 
   record ServiceProviderView3(

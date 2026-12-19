@@ -133,6 +133,12 @@ public record ServiceProviderJpaRepository(
   }
 
   @Override
+  public long countProviders(@Nullable ServiceProviderStatus status) {
+    return serviceProviderSpringRepository.countProvidersByOptionalStatus(
+        status != null ? status.name() : null);
+  }
+
+  @Override
   public PageData<ServiceProviderView1> loadAllByRequestStatusAsView(
       @Nullable ServiceProviderRequestStatus requestStatus,
       @NonNull PaginationFetchRequest pagination) {
@@ -140,6 +146,17 @@ public record ServiceProviderJpaRepository(
     return toPageData(
         serviceProviderSpringRepository.findAllRequestsByOptionalStatus(
             requestStatus != null ? requestStatus.name() : null, pageable));
+  }
+
+  @Override
+  public long countRequests(@Nullable ServiceProviderRequestStatus requestStatus) {
+    return serviceProviderSpringRepository.countRequestsByOptionalStatus(
+        requestStatus != null ? requestStatus.name() : null);
+  }
+
+  @Override
+  public long countPendingProfileImageReviews() {
+    return serviceProviderSpringRepository.countByProfileImageReviewStatus(PENDING_REVIEW.name());
   }
 
   @Override
@@ -238,12 +255,7 @@ public record ServiceProviderJpaRepository(
         userSpringRepository
             .findById(serviceProviderJpa.getUserId())
             .orElseThrow(ServiceProviderNotFoundException::new);
-    List<UserServiceView> services = loadUserServiceViews(serviceProviderJpa.getId());
-    List<PortfolioItemJpa> portfolioItems =
-        serviceProviderSpringRepository.findPortfolioItemsByServiceProviderId(
-            serviceProviderJpa.getId());
-    return jpaMapper.toServiceProviderVerificationView(
-        serviceProviderJpa, userJpa, services, portfolioItems);
+    return jpaMapper.toServiceProviderVerificationView(serviceProviderJpa, userJpa);
   }
 
   @Override

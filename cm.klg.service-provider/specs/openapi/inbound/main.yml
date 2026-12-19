@@ -111,17 +111,40 @@ paths:
         required: false
         schema:
           $ref: "#/components/schemas/ServiceProviderStatus"
-        description: "Filter by provider status. Defaults to APPROVED and BANNED."
+        description: "Filter by any provider or request status. Defaults to all statuses."
       responses:
         "200":
-          description: "Approved and banned provider profiles; pending and rejected\
-            \ requests are excluded."
+          description: "All service provider records, including pending and rejected\
+            \ requests."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceProviderPaginate"
         "400":
           description: "SERVICE_PROVIDER-400-001"
+  /service-providers/count:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count service providers by status"
+      operationId: "countAllServiceProviders"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "status"
+        in: "query"
+        required: false
+        schema:
+          $ref: "#/components/schemas/ServiceProviderStatus"
+      responses:
+        "200":
+          description: "Number of service provider records matching the status, or\
+            \ all records if omitted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Count"
   /service-providers/request:
     get:
       tags:
@@ -159,6 +182,29 @@ paths:
                 $ref: "#/components/schemas/ServiceProviderPaginate"
         "400":
           description: "SERVICE_PROVIDER-400-001"
+  /service-providers/request/count:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count service provider requests"
+      operationId: "countServiceProviderRequests"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "status"
+        in: "query"
+        required: false
+        schema:
+          $ref: "#/components/schemas/ServiceProviderRequestStatus"
+      responses:
+        "200":
+          description: "Number of requests matching the status. Defaults to all request\
+            \ statuses."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Count"
   /service-provider/{serviceProviderId}/request:
     get:
       tags:
@@ -177,11 +223,12 @@ paths:
           format: "uuid"
       responses:
         "200":
-          description: "Service provider request details for admin review."
+          description: "Full profile associated with the request, including profile\
+            \ photo and CNI recto/verso media IDs, for every status."
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ServiceProviderVerification"
+                $ref: "#/components/schemas/ServiceProviderAdminDetails"
         "404":
           description: "SERVICE-PROVIDER_404_002"
   /service-provider/{serviceProviderId}/request/approve:
@@ -340,7 +387,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ServiceProviderVerification"
+                $ref: "#/components/schemas/ServiceProviderAdminDetails"
         "404":
           description: "SERVICE-PROVIDER_404_002"
   /me/service-provider/profile:
@@ -384,33 +431,6 @@ paths:
           description: "SERVICE-PROVIDER_404_001"
         "409":
           description: "SERVICE_PROVIDER-409-004"
-  /service-providers/{serviceProviderId}/verification:
-    get:
-      tags:
-      - "ServiceProvider"
-      summary: "Get service provider identity verification details"
-      description: "Returns the provider view and private identity verification data.\
-        \ Identity verification data is omitted when the provider application is APPROVED."
-      operationId: "getServiceProviderVerification"
-      security:
-      - oAuth:
-        - "service-provider:read"
-      parameters:
-      - name: "serviceProviderId"
-        in: "path"
-        required: true
-        schema:
-          type: "string"
-          format: "uuid"
-      responses:
-        "200":
-          description: "Service provider verification details."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ServiceProviderVerification"
-        "404":
-          description: "SERVICE-PROVIDER_404_002"
   /service-providers/{serviceProviderId}/ban:
     put:
       tags:
@@ -491,6 +511,22 @@ paths:
                 $ref: "#/components/schemas/ProfileImageReviewPage"
         "400":
           description: "SERVICE_PROVIDER-400-001"
+  /service-providers/profile-image-reviews/count:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count pending profile image reviews"
+      operationId: "countProfileImageReviews"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      responses:
+        "200":
+          description: "Number of profile image submissions waiting for admin review."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Count"
   /service-providers/{serviceProviderId}/profile-image-review:
     get:
       tags:
@@ -1035,7 +1071,7 @@ components:
       - "APPROVED"
       - "REJECTED"
       - "BANNED"
-    ServiceProviderVerification:
+    ServiceProviderAdminDetails:
       x-class-extra-annotation: "@JsonInclude(JsonInclude.Include.NON_NULL)"
       type: "object"
       required:
@@ -1048,8 +1084,6 @@ components:
       - "status"
       - "profileImageReviewStatus"
       - "createdAt"
-      - "services"
-      - "portfolios"
       properties:
         id:
           type: "string"
@@ -1100,14 +1134,6 @@ components:
         updatedAt:
           type: "string"
           format: "date-time"
-        services:
-          type: "array"
-          items:
-            $ref: "#/components/schemas/UserService"
-        portfolios:
-          type: "array"
-          items:
-            $ref: "#/components/schemas/PortfolioItem"
     ProfileImageReviewStatus:
       type: "string"
       enum:
@@ -1456,6 +1482,14 @@ components:
       - "APPROVED"
       - "REJECTED"
       - "BANNED"
+    Count:
+      type: "object"
+      required:
+      - "count"
+      properties:
+        count:
+          type: "integer"
+          format: "int64"
     ServiceProviderRequestStatus:
       type: "string"
       enum:
