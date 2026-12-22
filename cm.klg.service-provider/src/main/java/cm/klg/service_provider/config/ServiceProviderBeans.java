@@ -17,8 +17,15 @@ import cm.klg.service_provider.application.usecase.ApproveServiceProviderRequest
 import cm.klg.service_provider.application.usecase.BanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.BecomeServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.CountAllServiceProvidersUseCase;
+import cm.klg.service_provider.application.usecase.CountFavoritesByCreationPeriodUseCase;
 import cm.klg.service_provider.application.usecase.CountPendingProfileImageReviewsUseCase;
+import cm.klg.service_provider.application.usecase.CountPortfolioItemsByCreationPeriodUseCase;
+import cm.klg.service_provider.application.usecase.CountProfileImageReviewsByStatusUseCase;
 import cm.klg.service_provider.application.usecase.CountServiceProviderRequestsUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersByCreationPeriodUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersGroupedByCityUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersGroupedByDistrictUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersGroupedByServiceTypeUseCase;
 import cm.klg.service_provider.application.usecase.CreateNewProviderClientUseCase;
 import cm.klg.service_provider.application.usecase.CreateNewUserUseCase;
 import cm.klg.service_provider.application.usecase.DeletePortfolioItemUseCase;
@@ -124,8 +131,10 @@ public class ServiceProviderBeans implements TransactionBeansProvider {
   @Bean
   public AddNewServiceUseCase addNewServiceUseCase(
       ServiceProviderRepository serviceProviderRepository,
-      ServiceTypeRepository serviceTypeRepository) {
-    return new AddNewServiceUseCase(serviceProviderRepository, serviceTypeRepository);
+      ServiceTypeRepository serviceTypeRepository,
+      DomainEventPublisher domainEventPublisher) {
+    return new AddNewServiceUseCase(
+        serviceProviderRepository, serviceTypeRepository, domainEventPublisher);
   }
 
   @Bean
@@ -317,5 +326,47 @@ public class ServiceProviderBeans implements TransactionBeansProvider {
   public GetMyFavoriteServiceProvidersUseCase getMyFavoriteServiceProvidersUseCase(
       FavoriteProviderRepository favoriteProviderRepository) {
     return new GetMyFavoriteServiceProvidersUseCase(favoriteProviderRepository);
+  }
+
+  @Bean
+  public CountProfileImageReviewsByStatusUseCase countProfileImageReviewsByStatusUseCase(
+      ServiceProviderRepository repository) {
+    return new CountProfileImageReviewsByStatusUseCase(repository);
+  }
+
+  @Bean
+  public CountServiceProvidersGroupedByCityUseCase countServiceProvidersGroupedByCityUseCase(
+      ServiceProviderRepository repository) {
+    return new CountServiceProvidersGroupedByCityUseCase(repository);
+  }
+
+  @Bean
+  public CountServiceProvidersGroupedByDistrictUseCase
+      countServiceProvidersGroupedByDistrictUseCase(ServiceProviderRepository repository) {
+    return new CountServiceProvidersGroupedByDistrictUseCase(repository);
+  }
+
+  @Bean
+  public CountServiceProvidersGroupedByServiceTypeUseCase
+      countServiceProvidersGroupedByServiceTypeUseCase(ServiceProviderRepository repository) {
+    return new CountServiceProvidersGroupedByServiceTypeUseCase(repository);
+  }
+
+  @Bean
+  public CountServiceProvidersByCreationPeriodUseCase countServiceProvidersByCreationPeriodUseCase(
+      ServiceProviderRepository repository) {
+    return new CountServiceProvidersByCreationPeriodUseCase(repository);
+  }
+
+  @Bean
+  public CountPortfolioItemsByCreationPeriodUseCase countPortfolioItemsByCreationPeriodUseCase(
+      ServiceProviderRepository repository) {
+    return new CountPortfolioItemsByCreationPeriodUseCase(repository);
+  }
+
+  @Bean
+  public CountFavoritesByCreationPeriodUseCase countFavoritesByCreationPeriodUseCase(
+      ServiceProviderRepository repository) {
+    return new CountFavoritesByCreationPeriodUseCase(repository);
   }
 }

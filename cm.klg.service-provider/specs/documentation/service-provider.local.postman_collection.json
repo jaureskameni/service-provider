@@ -716,6 +716,228 @@
       ]
     },
     {
+      "name": "Admin · comptages détaillés",
+      "item": [
+        {
+          "name": "Count profile image reviews by status [GET /service-providers/profile-image-review/count/by-status]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/profile-image-review/count/by-status?status=PENDING_REVIEW",
+            "description": "Revues photo groupées par statut courant.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count providers in city [GET /service-providers/count/by-city?cityId={{cityId}}]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/count/by-city?cityId={{cityId}}",
+            "description": "Prestataires groupés par ville.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count providers in district [GET /service-providers/count/by-district?districtId={{districtId}}]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/count/by-district?districtId={{districtId}}",
+            "description": "Prestataires groupés par district.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count providers by service type [GET /service-providers/count/by-service-type?serviceTypeId={{serviceTypeId}}]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/count/by-service-type?serviceTypeId={{serviceTypeId}}",
+            "description": "Prestataires groupés par type de service.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count providers by creation period [GET /service-providers/count/by-creation-period]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/count/by-creation-period?from=2026-05-01T00%3A00%3A00&to=2026-06-01T00%3A00%3A00",
+            "description": "Profils prestataires créés par mois. Exemple : comptes créés en mai 2026.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count portfolio items by creation period [GET /service-providers/portfolio-items/count/by-creation-period]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/portfolio-items/count/by-creation-period?from=2026-05-01T00%3A00%3A00&to=2026-06-01T00%3A00%3A00",
+            "description": "Réalisations créées par mois.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Count favorites by creation period [GET /service-providers/favorites/count/by-creation-period]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/service-providers/favorites/count/by-creation-period?from=2026-05-01T00:00:00&to=2026-06-01T00:00:00",
+            "description": "Favoris ajoutés par mois.\n\nAuthentification requise : Bearer {{adminReadToken}} (scope service-provider:read:all).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminReadToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Admin · revue des photos",
       "item": [
         {

@@ -1,13 +1,17 @@
 package cm.klg.service_provider.application.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import cm.klg.service_provider.application.outbound.ServiceProviderRepository;
 import cm.klg.service_provider.application.views.ServiceProviderViews.ServiceProviderView1;
+import cm.klg.service_provider.domain.UserId;
 import cm.klg.service_provider.domain.common.PageData;
 import cm.klg.service_provider.domain.common.PaginationFetchRequest;
+import cm.klg.service_provider.domain.service_provider.ServiceProvider;
+import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import cm.klg.service_provider.domain.service_provider.UserCityId;
 import cm.klg.service_provider.domain.service_provider.UserDistrictId;
@@ -45,6 +49,7 @@ class SearchServiceProviderUseCaseTest {
             districtId,
             quarterId,
             ServiceProviderStatus.APPROVED,
+            null,
             pagination))
         .thenReturn(pageData);
 
@@ -66,6 +71,7 @@ class SearchServiceProviderUseCaseTest {
             districtId,
             quarterId,
             ServiceProviderStatus.APPROVED,
+            null,
             pagination);
   }
 
@@ -79,7 +85,7 @@ class SearchServiceProviderUseCaseTest {
     var pageData = new PageData<>(1, List.of(serviceProviderView));
 
     when(serviceProviderRepository.searchByLocationAndStatus(
-            serviceTypeId, cityId, null, null, null, pagination))
+            serviceTypeId, cityId, null, null, null, null, pagination))
         .thenReturn(pageData);
 
     var command =
@@ -92,7 +98,7 @@ class SearchServiceProviderUseCaseTest {
     assertThat(result.serviceProviderViews()).isEqualTo(pageData.elements());
 
     verify(serviceProviderRepository)
-        .searchByLocationAndStatus(serviceTypeId, cityId, null, null, null, pagination);
+        .searchByLocationAndStatus(serviceTypeId, cityId, null, null, null, null, pagination);
   }
 
   @Test
@@ -101,7 +107,7 @@ class SearchServiceProviderUseCaseTest {
     var pageData = new PageData<>(2L, List.of(serviceProviderView));
 
     when(serviceProviderRepository.searchByLocationAndStatus(
-            null, null, null, null, ServiceProviderStatus.APPROVED, pagination))
+            null, null, null, null, ServiceProviderStatus.APPROVED, null, pagination))
         .thenReturn(pageData);
 
     var command =
@@ -114,6 +120,45 @@ class SearchServiceProviderUseCaseTest {
     assertThat(result.serviceProviderViews()).isEqualTo(pageData.elements());
     verify(serviceProviderRepository)
         .searchByLocationAndStatus(
-            null, null, null, null, ServiceProviderStatus.APPROVED, pagination);
+            null, null, null, null, ServiceProviderStatus.APPROVED, null, pagination);
+  }
+
+  @Test
+  void execute_shouldExcludeCurrentProviderFromSearchResults() {
+    var userId = UserId.from(UUID.randomUUID());
+    var excludedProviderId = UUID.randomUUID();
+    var excludedProvider = mock(ServiceProvider.class);
+    var pagination = new PaginationFetchRequest(20, 0);
+    var pageData = new PageData<>(1L, List.of(serviceProviderView));
+    when(serviceProviderRepository.existsByUserId(userId)).thenReturn(true);
+    when(serviceProviderRepository.loadByUserId(userId)).thenReturn(excludedProvider);
+    when(excludedProvider.getId()).thenReturn(new ServiceProviderId(excludedProviderId));
+    when(serviceProviderRepository.searchByLocationAndStatus(
+            null,
+            null,
+            null,
+            null,
+            ServiceProviderStatus.APPROVED,
+            new ServiceProviderId(excludedProviderId),
+            pagination))
+        .thenReturn(pageData);
+
+    var command =
+        new SearchServiceProviderUseCase.Command(
+            null, null, null, null, ServiceProviderStatus.APPROVED, userId, 20, 0);
+
+    var result = objectUnderTest.execute(command);
+
+    assertThat(result.count()).isEqualTo(1);
+    assertThat(result.serviceProviderViews()).containsExactly(serviceProviderView);
+    verify(serviceProviderRepository)
+        .searchByLocationAndStatus(
+            null,
+            null,
+            null,
+            null,
+            ServiceProviderStatus.APPROVED,
+            new ServiceProviderId(excludedProviderId),
+            pagination);
   }
 }

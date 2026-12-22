@@ -9,6 +9,7 @@ import cm.klg.service_provider.domain.service_provider.event.ServiceProviderBann
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageApprovedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageRejectedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderRejectedEvent;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderServiceAddedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderUnbannedEvent;
 import com.emb.domain.outboxevent.EventCommand;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +68,14 @@ public class EventPublisher implements DomainEventPublisher {
         DomainEventType.SERVICE_PROVIDER_PROFILE_IMAGE_REJECTED,
         event.serviceProviderId().value().toString(),
         outboxPublisherMapper.toServiceProviderProfileImageRejectedEventDTO(event));
+  }
+
+  @Override
+  public void serviceProviderServiceAddedEvent(@NonNull ServiceProviderServiceAddedEvent event) {
+    publish(
+        DomainEventType.SERVICE_PROVIDER_SERVICE_ADDED,
+        event.serviceProviderId().value().toString(),
+        outboxPublisherMapper.toServiceProviderServiceAddedEventDTO(event));
   }
 
   private void publish(DomainEventType type, String key, Object data) {

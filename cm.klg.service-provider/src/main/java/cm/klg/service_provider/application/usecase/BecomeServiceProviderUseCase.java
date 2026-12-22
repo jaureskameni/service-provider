@@ -31,7 +31,7 @@ public record BecomeServiceProviderUseCase(
     if (!userRepository.existsByUserId(command.userId())) {
       throw new UserNotFoundException();
     }
-    if (!serviceTypeRepository.existsById(initialService.serviceTypeId())) {
+    if (!serviceTypeRepository.existsActiveById(initialService.serviceTypeId())) {
       throw new ServiceTypeNotFoundException();
     }
     if (serviceProviderRepository.existsByUserId(command.userId())) {

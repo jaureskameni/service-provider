@@ -11,6 +11,7 @@ import cm.klg.service_provider.domain.PhoneNumber;
 import cm.klg.service_provider.domain.UserId;
 import cm.klg.service_provider.domain.common.PageData;
 import cm.klg.service_provider.domain.common.PaginationFetchRequest;
+import cm.klg.service_provider.domain.service_provider.ProfileImageReviewStatus;
 import cm.klg.service_provider.domain.service_provider.ServiceProvider;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderNotFoundException;
@@ -20,6 +21,7 @@ import cm.klg.service_provider.domain.service_provider.UserCityId;
 import cm.klg.service_provider.domain.service_provider.UserDistrictId;
 import cm.klg.service_provider.domain.service_provider.UserQuarterId;
 import cm.klg.service_provider.domain.service_type.ServiceTypeId;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -52,12 +54,28 @@ public interface ServiceProviderRepository {
 
   long countPendingProfileImageReviews();
 
+  long countProfileImageReviewsByStatus(ProfileImageReviewStatus status);
+
+  long countProvidersInCity(UserCityId cityId);
+
+  long countProvidersInDistrict(UserDistrictId districtId);
+
+  long countProvidersByServiceType(ServiceTypeId serviceTypeId);
+
+  long countProvidersByCreationPeriod(@Nullable LocalDateTime from, @Nullable LocalDateTime to);
+
+  long countPortfolioItemsByCreationPeriod(
+      @Nullable LocalDateTime from, @Nullable LocalDateTime to);
+
+  long countFavoritesByCreationPeriod(@Nullable LocalDateTime from, @Nullable LocalDateTime to);
+
   PageData<ServiceProviderView1> searchByLocationAndStatus(
       @Nullable ServiceTypeId serviceTypeId,
       @Nullable UserCityId cityId,
       @Nullable UserDistrictId districtId,
       @Nullable UserQuarterId quarterId,
       ServiceProviderStatus status,
+      @Nullable ServiceProviderId excludedProviderId,
       PaginationFetchRequest pagination);
 
   ServiceProviderViews.ServiceProviderView2 loadApprovedAsView2(ServiceProviderId serviceProviderId)

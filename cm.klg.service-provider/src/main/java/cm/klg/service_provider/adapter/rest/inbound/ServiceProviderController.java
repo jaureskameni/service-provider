@@ -7,12 +7,14 @@ import cm.klg.common.base.adapter.inbound.rest.WithAuthenticationSupport;
 import cm.klg.common.base.transaction.UseCaseExecutor;
 import cm.klg.generated.service.provider.adapter.rest.inbound.api.ServiceProviderApi;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CountDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CountResponseDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreatePortfolioItemRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreateProviderServiceDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.CreationResponseDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.MyServiceProviderApplicationStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.PortfolioItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewPageDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageReviewStatusDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.RejectionReasonDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderAdminDetailsDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderDTO;
@@ -32,8 +34,15 @@ import cm.klg.service_provider.application.usecase.ApproveServiceProviderRequest
 import cm.klg.service_provider.application.usecase.BanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.BecomeServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.CountAllServiceProvidersUseCase;
+import cm.klg.service_provider.application.usecase.CountFavoritesByCreationPeriodUseCase;
 import cm.klg.service_provider.application.usecase.CountPendingProfileImageReviewsUseCase;
+import cm.klg.service_provider.application.usecase.CountPortfolioItemsByCreationPeriodUseCase;
+import cm.klg.service_provider.application.usecase.CountProfileImageReviewsByStatusUseCase;
 import cm.klg.service_provider.application.usecase.CountServiceProviderRequestsUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersByCreationPeriodUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersGroupedByCityUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersGroupedByDistrictUseCase;
+import cm.klg.service_provider.application.usecase.CountServiceProvidersGroupedByServiceTypeUseCase;
 import cm.klg.service_provider.application.usecase.DeletePortfolioItemUseCase;
 import cm.klg.service_provider.application.usecase.DeleteProviderServiceUseCase;
 import cm.klg.service_provider.application.usecase.GetAllMyPortfolioUseCase;
@@ -57,13 +66,20 @@ import cm.klg.service_provider.application.usecase.SearchServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.UnbanServiceProviderUseCase;
 import cm.klg.service_provider.application.usecase.UpdatePortfolioItemUseCase;
 import cm.klg.service_provider.application.usecase.UpdateServiceProviderProfileImageUseCase;
+import cm.klg.service_provider.application.views.CountResponse;
 import cm.klg.service_provider.domain.UserId;
 import cm.klg.service_provider.domain.service_provider.PortfolioItemId;
+import cm.klg.service_provider.domain.service_provider.ProfileImageReviewStatus;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
+import cm.klg.service_provider.domain.service_provider.UserCityId;
+import cm.klg.service_provider.domain.service_provider.UserDistrictId;
 import cm.klg.service_provider.domain.service_type.ServiceTypeId;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -105,13 +121,24 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   private final DeleteProviderServiceUseCase deleteProviderServiceUseCase;
   private final BanServiceProviderUseCase banServiceProviderUseCase;
   private final UnbanServiceProviderUseCase unbanServiceProviderUseCase;
+  private final CountProfileImageReviewsByStatusUseCase countProfileImageReviewsByStatusUseCase;
+  private final CountServiceProvidersGroupedByCityUseCase countServiceProvidersGroupedByCityUseCase;
+  private final CountServiceProvidersGroupedByDistrictUseCase
+      countServiceProvidersGroupedByDistrictUseCase;
+  private final CountServiceProvidersGroupedByServiceTypeUseCase
+      countServiceProvidersGroupedByServiceTypeUseCase;
+  private final CountServiceProvidersByCreationPeriodUseCase
+      countServiceProvidersByCreationPeriodUseCase;
+  private final CountPortfolioItemsByCreationPeriodUseCase
+      countPortfolioItemsByCreationPeriodUseCase;
+  private final CountFavoritesByCreationPeriodUseCase countFavoritesByCreationPeriodUseCase;
 
   @Override
   public ResponseEntity<Void> addNewService(CreateProviderServiceDTO serviceTypeDTO) {
     useCaseExecutor.runCommand(
         () ->
             addNewServiceUseCase.execute(
-                restMapper.toAddNewServiceCommand(serviceTypeDTO, getCurrentUserId())));
+                restMapper.toAddNewServiceCommand(serviceTypeDTO, getRequiredCurrentUserId())));
     return ResponseEntity.status(CREATED).build();
   }
 
@@ -122,7 +149,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
         () ->
             addPortfolioItemUseCase.execute(
                 restMapper.toAddPortfolioItemCommand(
-                    createPortfolioItemRequestDTO, getCurrentUserId())));
+                    createPortfolioItemRequestDTO, getRequiredCurrentUserId())));
     return ResponseEntity.noContent().build();
   }
 
@@ -133,7 +160,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
         () ->
             updatePortfolioItemUseCase.execute(
                 restMapper.toUpdatePortfolioItemCommand(
-                    portfolioId, createPortfolioItemRequestDTO, getCurrentUserId())));
+                    portfolioId, createPortfolioItemRequestDTO, getRequiredCurrentUserId())));
     return ResponseEntity.noContent().build();
   }
 
@@ -142,7 +169,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             deletePortfolioItemUseCase.execute(
-                UserId.from(getCurrentUserId()), PortfolioItemId.from(portfolioId)));
+                UserId.from(getRequiredCurrentUserId()), PortfolioItemId.from(portfolioId)));
     return ResponseEntity.noContent().build();
   }
 
@@ -151,7 +178,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             approveServiceProviderRequestUseCase.execute(
-                new UserId(getCurrentUserId()), ServiceProviderId.from(requestId)));
+                new UserId(getRequiredCurrentUserId()), ServiceProviderId.from(requestId)));
     return ResponseEntity.noContent().build();
   }
 
@@ -161,7 +188,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             rejectServiceProviderRequestUseCase.execute(
-                new UserId(getCurrentUserId()),
+                new UserId(getRequiredCurrentUserId()),
                 ServiceProviderId.from(requestId),
                 restMapper.toRejectionReason(rejectionReason)));
     return ResponseEntity.noContent().build();
@@ -175,12 +202,10 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
       UUID quarterId,
       Integer page,
       Integer limit) {
-    var result =
-        useCaseExecutor.executeQuery(
-            () ->
-                searchServiceProviderUseCase.execute(
-                    restMapper.toSearchServiceProviderCommand(
-                        serviceTypeId, cityId, districtId, quarterId, page, limit)));
+    var command =
+        restMapper.toSearchServiceProviderCommand(
+            serviceTypeId, cityId, districtId, quarterId, page, limit, getCurrentUserId());
+    var result = useCaseExecutor.executeQuery(() -> searchServiceProviderUseCase.execute(command));
     return ResponseEntity.status(OK).body(restMapper.toServiceProviderPaginateDTO(result));
   }
 
@@ -192,7 +217,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
             () ->
                 becomeServiceProviderUseCase.execute(
                     restMapper.toBecomeServiceProviderCommand(
-                        serviceProviderRegisterDTO, getCurrentUserId())));
+                        serviceProviderRegisterDTO, getRequiredCurrentUserId())));
     return ResponseEntity.status(CREATED).body(new CreationResponseDTO().newId(result.value()));
   }
 
@@ -200,7 +225,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   public ResponseEntity<List<PortfolioItemDTO>> getAllMyPortfolioItem() {
     var result =
         useCaseExecutor.executeQuery(
-            () -> getAllMyPortfolioUseCase.execute(UserId.from(getCurrentUserId())));
+            () -> getAllMyPortfolioUseCase.execute(UserId.from(getRequiredCurrentUserId())));
     return ResponseEntity.status(OK).body(restMapper.toPortfolioItemDTOs(result));
   }
 
@@ -216,7 +241,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   public ResponseEntity<List<UserServiceDTO>> getMyServices() {
     var result =
         useCaseExecutor.executeQuery(
-            () -> getAllMyServicesUseCase.execute(UserId.from(getCurrentUserId())));
+            () -> getAllMyServicesUseCase.execute(UserId.from(getRequiredCurrentUserId())));
     return ResponseEntity.status(OK).body(restMapper.toUserServiceDTOs(result));
   }
 
@@ -235,7 +260,8 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
         useCaseExecutor.executeQuery(
             () ->
                 getServiceProviderByIdUseCase.execute(
-                    restMapper.toGetServiceProviderByIdCommand(serviceProviderId)));
+                    restMapper.toGetServiceProviderByIdCommand(
+                        serviceProviderId, getCurrentUserId())));
     return ResponseEntity.status(OK).body(restMapper.toServiceProviderPublicProfileDTO(result));
   }
 
@@ -243,7 +269,9 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   public ResponseEntity<ServiceProviderDTO> getMyServiceProviderRequest() {
     var providerView =
         useCaseExecutor.executeQuery(
-            () -> getMyServiceProviderRequestUseCase.execute(UserId.from(getCurrentUserId())));
+            () ->
+                getMyServiceProviderRequestUseCase.execute(
+                    UserId.from(getRequiredCurrentUserId())));
     return ResponseEntity.ok(restMapper.toMyServiceProviderDTO(providerView));
   }
 
@@ -254,7 +282,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
         useCaseExecutor.executeQuery(
             () ->
                 getMyServiceProviderApplicationStatusUseCase.execute(
-                    UserId.from(getCurrentUserId())));
+                    UserId.from(getRequiredCurrentUserId())));
     return ResponseEntity.ok(restMapper.toMyServiceProviderApplicationStatusDTO(status));
   }
 
@@ -262,7 +290,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
   public ResponseEntity<ServiceProviderDTO> getMyServiceProviderProfile() {
     var provider =
         useCaseExecutor.executeQuery(
-            () -> getMyServiceProviderUseCase.execute(UserId.from(getCurrentUserId())));
+            () -> getMyServiceProviderUseCase.execute(UserId.from(getRequiredCurrentUserId())));
     return ResponseEntity.ok(restMapper.toMyServiceProviderDTO(provider));
   }
 
@@ -271,7 +299,8 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             resubmitRejectedServiceProviderUseCase.execute(
-                restMapper.toResubmitRejectedServiceProviderCommand(dto, getCurrentUserId())));
+                restMapper.toResubmitRejectedServiceProviderCommand(
+                    dto, getRequiredCurrentUserId())));
     return ResponseEntity.noContent().build();
   }
 
@@ -281,7 +310,8 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             updateServiceProviderProfileImageUseCase.execute(
-                restMapper.toUpdateServiceProviderProfileImageCommand(dto, getCurrentUserId())));
+                restMapper.toUpdateServiceProviderProfileImageCommand(
+                    dto, getRequiredCurrentUserId())));
     return ResponseEntity.noContent().build();
   }
 
@@ -311,7 +341,8 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             approveProfileImageUseCase.execute(
-                UserId.from(getCurrentUserId()), ServiceProviderId.from(serviceProviderId)));
+                UserId.from(getRequiredCurrentUserId()),
+                ServiceProviderId.from(serviceProviderId)));
     return ResponseEntity.noContent().build();
   }
 
@@ -320,7 +351,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             rejectProfileImageUseCase.execute(
-                UserId.from(getCurrentUserId()),
+                UserId.from(getRequiredCurrentUserId()),
                 ServiceProviderId.from(serviceProviderId),
                 restMapper.toRejectionReason(rejectionReason)));
     return ResponseEntity.noContent().build();
@@ -331,7 +362,7 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             deleteProviderServiceUseCase.execute(
-                UserId.from(getCurrentUserId()), new ServiceTypeId(serviceTypeId)));
+                UserId.from(getRequiredCurrentUserId()), new ServiceTypeId(serviceTypeId)));
     return ResponseEntity.noContent().build();
   }
 
@@ -416,7 +447,8 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             banServiceProviderUseCase.execute(
-                UserId.from(getCurrentUserId()), ServiceProviderId.from(serviceProviderId)));
+                UserId.from(getRequiredCurrentUserId()),
+                ServiceProviderId.from(serviceProviderId)));
     return ResponseEntity.noContent().build();
   }
 
@@ -425,11 +457,85 @@ public class ServiceProviderController implements ServiceProviderApi, WithAuthen
     useCaseExecutor.runCommand(
         () ->
             unbanServiceProviderUseCase.execute(
-                UserId.from(getCurrentUserId()), ServiceProviderId.from(serviceProviderId)));
+                UserId.from(getRequiredCurrentUserId()),
+                ServiceProviderId.from(serviceProviderId)));
     return ResponseEntity.noContent().build();
   }
 
-  private UUID getCurrentUserId() {
-    return getCurrentUser().getId().map(UUID::fromString).orElseThrow();
+  @Override
+  public ResponseEntity<CountResponseDTO> getProfileImageReviewCountsByStatus(
+      ProfileImageReviewStatusDTO status) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () ->
+                countProfileImageReviewsByStatusUseCase.execute(
+                    ProfileImageReviewStatus.valueOf(status.getValue())));
+    return countResponse(result);
+  }
+
+  @Override
+  public ResponseEntity<CountResponseDTO> getServiceProvidersByCity(UUID cityId) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () -> countServiceProvidersGroupedByCityUseCase.execute(UserCityId.from(cityId)));
+    return countResponse(result);
+  }
+
+  @Override
+  public ResponseEntity<CountResponseDTO> getServiceProvidersByDistrict(UUID districtId) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () ->
+                countServiceProvidersGroupedByDistrictUseCase.execute(
+                    UserDistrictId.from(districtId)));
+    return countResponse(result);
+  }
+
+  @Override
+  public ResponseEntity<CountResponseDTO> getServiceProvidersByServiceType(UUID serviceTypeId) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () ->
+                countServiceProvidersGroupedByServiceTypeUseCase.execute(
+                    new ServiceTypeId(serviceTypeId)));
+    return countResponse(result);
+  }
+
+  @Override
+  public ResponseEntity<CountResponseDTO> getCreatedServiceProvidersOverTime(
+      LocalDateTime from, LocalDateTime to) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () -> countServiceProvidersByCreationPeriodUseCase.execute(from, to));
+    return countResponse(result);
+  }
+
+  @Override
+  public ResponseEntity<CountResponseDTO> getPortfolioItemCountsOverTime(
+      LocalDateTime from, LocalDateTime to) {
+    var result =
+        useCaseExecutor.executeQuery(
+            () -> countPortfolioItemsByCreationPeriodUseCase.execute(from, to));
+    return countResponse(result);
+  }
+
+  @Override
+  public ResponseEntity<CountResponseDTO> getFavoriteAdditionCountsOverTime(
+      LocalDateTime from, LocalDateTime to) {
+    var result =
+        useCaseExecutor.executeQuery(() -> countFavoritesByCreationPeriodUseCase.execute(from, to));
+    return countResponse(result);
+  }
+
+  private ResponseEntity<CountResponseDTO> countResponse(CountResponse report) {
+    return ResponseEntity.ok(new CountResponseDTO().numberOfElement(report.numberOfElement()));
+  }
+
+  private UUID getRequiredCurrentUserId() {
+    return Objects.requireNonNull(getCurrentUserId(), "Authenticated user ID is required");
+  }
+
+  private @Nullable UUID getCurrentUserId() {
+    return getCurrentUser().getId().map(UUID::fromString).orElse(null);
   }
 }

@@ -11,8 +11,9 @@ La demande pour devenir prestataire et le prestataire sont le même agrégat `Se
 (`PENDING`, `REJECTED`, `APPROVED`, `BANNED`). L'approbation promeut également le rôle de l'utilisateur. Les routes `/request` rendent les
 opérations de candidature explicites sans créer une entité métier distincte.
 
-Les endpoints publics exposent uniquement les prestataires approuvés et ne retournent pas leurs coordonnées privées ni
-les références CNI. Les détails de demande et de vérification sont réservés aux scopes administratifs indiqués
+Les endpoints publics exposent uniquement les prestataires approuvés. La fiche publique renvoie le téléphone et l'e-mail
+uniquement à un client authentifié déjà lié au prestataire; les documents CNI ne sont jamais renvoyés. Les détails de
+demande et de vérification sont réservés aux scopes administratifs indiqués
 ci-dessous.
 Les identifiants de médias sont des références au service Media; les fichiers ne sont pas téléversés par ces routes.
 Toutes les lectures destinées aux clients (recherche, fiche publique, services, portfolio et favoris) filtrent les
@@ -32,6 +33,25 @@ Les changements d'état publient les événements `SERVICE_PROVIDER_APPROVED`, `
 | `service-provider:reject`   | Rejet d'une demande ou d'une photo, bannissement                                                                                                             |
 | `service-provider:ban`      | Bannissement d'un prestataire via `/service-providers/{serviceProviderId}/ban`                                                                               |
 | `service-provider:unban`    | Réactivation d'un prestataire via `/service-providers/{serviceProviderId}/unban`                                                                             |
+
+## Comptages administrateur
+
+Toutes les routes de cette section sont réservées à l’administration, requièrent le scope
+`service-provider:read:all` et retournent un `CountResponse` contenant uniquement `numberOfElement`.
+Les comptages par ville, district, type de service et statut de revue prennent le filtre correspondant.
+Les routes de période acceptent les bornes optionnelles `from` et `to` au format date-heure ISO 8601.
+
+| Méthode et route | Données retournées |
+|---|---|
+| `GET /service-providers/profile-image-review/count/by-status?status=PENDING_REVIEW` | Nombre de revues photo dans le statut demandé. |
+| `GET /service-providers/count/by-city?cityId={cityId}` | Nombre de prestataires dans la ville demandée. |
+| `GET /service-providers/count/by-district?districtId={districtId}` | Nombre de prestataires dans le district demandé. |
+| `GET /service-providers/count/by-service-type?serviceTypeId={serviceTypeId}` | Nombre de prestataires proposant le type de service demandé. |
+| `GET /service-providers/count/by-creation-period?from=...&to=...` | Nombre de profils prestataires créés dans la plage demandée. |
+| `GET /service-providers/portfolio-items/count/by-creation-period?from=...&to=...` | Nombre de réalisations créées dans la plage demandée. |
+| `GET /service-providers/favorites/count/by-creation-period?from=...&to=...` | Nombre de favoris ajoutés dans la plage demandée. |
+
+Les changements historiques de statut ne sont pas stockés dans ce microservice; les compteurs de statuts représentent donc l'état actuel.
 
 ## Demandes pour devenir prestataire
 
@@ -58,7 +78,7 @@ Les changements d'état publient les événements `SERVICE_PROVIDER_APPROVED`, `
 | `GET /service-providers/count`                            | Compter les enregistrements par `ServiceProviderStatus` (`PENDING`, `REJECTED`, `APPROVED`, `BANNED`). Sans statut, retourne le total global. Scope `service-provider:read:all`. | Aucun | `200 Count` (`count`). |
 | `GET /service-providers/{serviceProviderId}`              | Consulter le détail administratif d'un prestataire. Scope `service-provider:read:all`.                                                                                                                                              | Aucun                                                             | `200 ServiceProviderAdminDetails`; `404` prestataire absent.                 |
 | `GET /service-providers/search`                           | Rechercher les prestataires approuvés. `serviceTypeId`, `cityId` et `limit` requis; `districtId`, `quarterId`, `page` optionnels. Priorité de localisation : quartier, district, ville. Route publique.                             | Aucun                                                             | `200 ServiceProviderPaginate`; `400` paramètres invalides.                   |
-| `GET /service-providers/{serviceProviderId}/public`       | Consulter la fiche publique d'un prestataire approuvé. Aucun téléphone, e-mail ni document CNI n'est renvoyé.                                                                                                                       | Aucun                                                             | `200 ServiceProviderPublicProfile`; `404` prestataire absent ou non visible. |
+| `GET /service-providers/{serviceProviderId}/public`       | Consulter la fiche publique d'un prestataire approuvé. Le téléphone et l'e-mail sont renvoyés uniquement à un client authentifié déjà lié au prestataire; les documents CNI ne sont jamais renvoyés. | Aucun | `200 ServiceProviderPublicProfile`; `404` prestataire absent ou non visible. |
 | `GET /me/service-provider/profile`                        | Consulter le profil du prestataire connecté au statut `APPROVED`.                                                                                                                                                                   | Aucun                                                             | `200 ServiceProvider`; `404` aucun profil approuvé.                          |
 | `PUT /me/service-provider/profile-image`                  | Modifier uniquement la photo du prestataire connecté au statut `APPROVED` et la soumettre à revue admin.                                                                                                                            | `UpdateServiceProviderProfileImage` (`profileImageId` uniquement) | `204`; `404` prestataire absent; `409` statut incompatible.                  |
 | `PUT /service-providers/{serviceProviderId}/ban`          | Bannir un prestataire. Scope `service-provider:ban`.                                                                                                                                                                                | Aucun                                                             | `204`; `404` prestataire absent; `409` statut incompatible.                  |
@@ -114,7 +134,7 @@ rejet, la photo publique précédente reste active.
 | `ServiceProvider`                   | Même agrégat pour une demande ou un prestataire : utilisateur, localisation, coordonnées selon le contexte, photo, dates et statut. Pour une demande, `status` vaut `PENDING` ou `REJECTED`; pour un prestataire, il vaut `APPROVED` ou `BANNED`. |
 | `ServiceProviderRequestStatus`      | Statut de demande : `PENDING` ou `REJECTED`. Utilisé par le filtre de `GET /service-providers/request`.                                                                                                                                           |
 | `ServiceProviderStatus`             | Statut global : `PENDING`, `REJECTED`, `APPROVED` ou `BANNED`. Utilisé par les filtres de `GET /service-providers` et `/service-providers/count`.                                                                                                  |
-| `ServiceProviderPublicProfile`      | Profil public sans téléphone, e-mail ni références CNI.                                                                                                                                                                                           |
+| `ServiceProviderPublicProfile`      | Profil public; le téléphone et l'e-mail sont visibles uniquement par un client authentifié déjà lié au prestataire. Les références CNI ne sont jamais renvoyées.                                                                                       |
 | `ServiceProviderPaginate`           | Enveloppe paginée de prestataires avec `serviceProvider` et `count`.                                                                                                                                                                              |
 | `UpdateServiceProviderProfileImage` | Seule la nouvelle référence de photo `profileImageId`, à soumettre à revue.                                                                                                                                                                       |
 | `ServiceProviderAdminDetails`       | Détail administratif complet du prestataire, incluant les références privées des documents d'identité.                                                                                                                                           |

@@ -82,6 +82,7 @@ public interface ServiceProviderSpringRepository
           SELECT s
           FROM ServiceProviderJpa s
           WHERE s.status = :status
+            AND (:excludedProviderId IS NULL OR s.id <> :excludedProviderId)
             AND (:cityId IS NULL OR s.city = :cityId)
             AND (
               :serviceTypeId IS NULL
@@ -105,6 +106,7 @@ public interface ServiceProviderSpringRepository
           SELECT COUNT(s)
           FROM ServiceProviderJpa s
           WHERE s.status = :status
+            AND (:excludedProviderId IS NULL OR s.id <> :excludedProviderId)
             AND (:cityId IS NULL OR s.city = :cityId)
             AND (
               :serviceTypeId IS NULL
@@ -122,6 +124,7 @@ public interface ServiceProviderSpringRepository
       @Param("districtId") UUID districtId,
       @Param("quarterId") UUID quarterId,
       @Param("status") String status,
+      @Param("excludedProviderId") UUID excludedProviderId,
       Pageable pageable);
 
   @Query(

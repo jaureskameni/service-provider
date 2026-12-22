@@ -9,6 +9,7 @@ import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ProfileImageRe
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceCatalogItemDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderAdminDetailsDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderProfileImageReviewDTO;
+import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceProviderPublicProfileDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.ServiceTypeDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.SubmitServiceProviderRequestDTO;
 import cm.klg.generated.service.provider.adapter.rest.inbound.dto.UpdateServiceProviderProfileImageDTO;
@@ -41,6 +42,52 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class RestMapperTest {
 
   private final RestMapper objectUnderTest = new RestMapperImpl();
+
+  @Test
+  void toServiceProviderPublicProfileDTO_includesProviderPhoneOnlyForProviderClient() {
+    var providerId = UUID.randomUUID();
+    var phoneNumber = PhoneNumber.from("+237", "678901234");
+    var view =
+        new ServiceProviderView2(
+            providerId,
+            UUID.randomUUID(),
+            new UserView(UUID.randomUUID(), "Ari", "Nana", "ari@example.com", LocalDateTime.now()),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            null,
+            null,
+            null,
+            null,
+            "Provider profile",
+            phoneNumber,
+            "APPROVED",
+            UUID.randomUUID(),
+            null,
+            ProfileImageReviewStatus.NONE,
+            IdentityVerificationStatus.APPROVED,
+            LocalDateTime.now(),
+            LocalDateTime.now(),
+            List.of(),
+            List.of(),
+            null);
+
+    ServiceProviderPublicProfileDTO clientResult =
+        objectUnderTest.toServiceProviderPublicProfileDTO(
+            new cm.klg.service_provider.application.usecase.GetServiceProviderByIdUseCase.Response(
+                view, true, false));
+    ServiceProviderPublicProfileDTO publicResult =
+        objectUnderTest.toServiceProviderPublicProfileDTO(
+            new cm.klg.service_provider.application.usecase.GetServiceProviderByIdUseCase.Response(
+                view, false, false));
+
+    assertThat(clientResult.getPhoneNumber())
+        .isEqualTo(new PhoneNumberDTO().countryCode("+237").number("678901234"));
+    assertThat(clientResult.getUser().getEmail()).isEqualTo("ari@example.com");
+    assertThat(clientResult.getUserIsProviderClient()).isTrue();
+    assertThat(publicResult.getPhoneNumber()).isNull();
+    assertThat(publicResult.getUser().getEmail()).isNull();
+    assertThat(publicResult.getUserIsProviderClient()).isFalse();
+  }
 
   @Test
   void serviceProviderVerificationDTO_omitsIdentityWhenItIsNull() throws Exception {
@@ -193,11 +240,12 @@ class RestMapperTest {
     UUID cityId = UUID.randomUUID();
     UUID districtId = UUID.randomUUID();
     UUID quarterId = UUID.randomUUID();
+    UUID currentUserId = UUID.randomUUID();
 
     // When
     SearchServiceProviderUseCase.Command command =
         objectUnderTest.toSearchServiceProviderCommand(
-            serviceTypeId, cityId, districtId, quarterId, 1, 10);
+            serviceTypeId, cityId, districtId, quarterId, 1, 10, currentUserId);
 
     // Then
     assertThat(command.serviceTypeId().value()).isEqualTo(serviceTypeId);
@@ -205,6 +253,7 @@ class RestMapperTest {
     assertThat(command.districtId().value()).isEqualTo(districtId);
     assertThat(command.quarterId().value()).isEqualTo(quarterId);
     assertThat(command.status()).isEqualTo(ServiceProviderStatus.APPROVED);
+    assertThat(command.excludedId().value()).isEqualTo(currentUserId);
     assertThat(command.limit()).isEqualTo(10);
     assertThat(command.pageIndex()).isEqualTo(1);
   }
@@ -219,6 +268,7 @@ class RestMapperTest {
     assertThat(command.districtId()).isNull();
     assertThat(command.quarterId()).isNull();
     assertThat(command.status()).isEqualTo(ServiceProviderStatus.APPROVED);
+    assertThat(command.excludedId()).isNull();
     assertThat(command.limit()).isEqualTo(20);
     assertThat(command.pageIndex()).isEqualTo(0);
   }
