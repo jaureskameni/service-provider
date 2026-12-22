@@ -18,6 +18,11 @@ public class ServiceProviderServiceTypeJpaRepository implements ServiceTypeRepos
   }
 
   @Override
+  public boolean existsActiveById(@NonNull ServiceTypeId serviceTypeId) {
+    return serviceTypeSpringRepository.existsByIdAndIsActiveTrue(serviceTypeId.value());
+  }
+
+  @Override
   public List<ServiceTypeView> loadAllAsView() {
     return serviceTypeSpringRepository.findAll().stream()
         .map(jpaMapper::toServiceTypeView)

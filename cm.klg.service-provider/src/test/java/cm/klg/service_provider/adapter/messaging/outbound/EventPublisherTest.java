@@ -10,11 +10,13 @@ import cm.klg.generated.service.provider.adapter.messaging.outbound.dto.DomainEv
 import cm.klg.generated.service.provider.adapter.messaging.outbound.dto.ServiceProviderApprovedEventDTO;
 import cm.klg.generated.service.provider.adapter.messaging.outbound.dto.ServiceProviderBannedEventDTO;
 import cm.klg.generated.service.provider.adapter.messaging.outbound.dto.ServiceProviderRejectedEventDTO;
+import cm.klg.generated.service.provider.adapter.messaging.outbound.dto.ServiceProviderServiceAddedEventDTO;
 import cm.klg.generated.service.provider.adapter.messaging.outbound.dto.ServiceProviderUnbannedEventDTO;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderApprovedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderBannedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderRejectedEvent;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderServiceAddedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderUnbannedEvent;
 import com.emb.domain.outboxevent.EventCommand;
 import java.util.UUID;
@@ -54,6 +56,26 @@ class EventPublisherTest {
     assertThat(capturedCommand.type()).isEqualTo(DomainEventType.SERVICE_PROVIDER_APPROVED.name());
     assertThat(capturedCommand.key()).isEqualTo(spId.toString());
     assertThat(capturedCommand.data()).isEqualTo(dto);
+  }
+
+  @Test
+  void serviceProviderServiceAddedEvent_shouldPublishOutboxEvent() {
+    UUID spId = UUID.randomUUID();
+    ServiceProviderServiceAddedEvent event = mock(ServiceProviderServiceAddedEvent.class);
+    when(event.serviceProviderId()).thenReturn(new ServiceProviderId(spId));
+
+    var dto = new ServiceProviderServiceAddedEventDTO();
+    when(outboxPublisherMapper.toServiceProviderServiceAddedEventDTO(event)).thenReturn(dto);
+
+    objectUnderTest.serviceProviderServiceAddedEvent(event);
+
+    ArgumentCaptor<EventCommand> captor = ArgumentCaptor.forClass(EventCommand.class);
+    verify(eventPublisher).publish(captor.capture());
+    assertThat(captor.getValue().topic()).isEqualTo(DESTINATION_SERVICE_PROVIDER_OUT);
+    assertThat(captor.getValue().type())
+        .isEqualTo(DomainEventType.SERVICE_PROVIDER_SERVICE_ADDED.name());
+    assertThat(captor.getValue().key()).isEqualTo(spId.toString());
+    assertThat(captor.getValue().data()).isEqualTo(dto);
   }
 
   @Test

@@ -5,6 +5,186 @@ info:
   description: "API for managing service provider"
   version: "0.0.1-SNAPSHOT"
 paths:
+  /service-providers/profile-image-review/count/by-status:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count profile image reviews by status"
+      operationId: "getProfileImageReviewCountsByStatus"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "status"
+        in: "query"
+        required: true
+        schema:
+          $ref: "#/components/schemas/ProfileImageReviewStatus"
+      responses:
+        "200":
+          description: "Number of profile image reviews matching the requested status."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
+  /service-providers/count/by-city:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count service providers by city"
+      operationId: "getServiceProvidersByCity"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "cityId"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Number of service providers in the requested city."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
+  /service-providers/count/by-district:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count service providers by district"
+      operationId: "getServiceProvidersByDistrict"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "districtId"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Number of service providers in the requested district."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
+  /service-providers/count/by-service-type:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count service providers by service type"
+      operationId: "getServiceProvidersByServiceType"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "serviceTypeId"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Number of service providers offering the requested service\
+            \ type."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
+  /service-providers/count/by-creation-period:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count created service provider profiles over time"
+      operationId: "getCreatedServiceProvidersOverTime"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "from"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          format: "date-time"
+      - name: "to"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          format: "date-time"
+      responses:
+        "200":
+          description: "Number of provider profiles created in the requested date\
+            \ range."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
+  /service-providers/portfolio-items/count/by-creation-period:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count portfolio items created over time"
+      operationId: "getPortfolioItemCountsOverTime"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "from"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          format: "date-time"
+      - name: "to"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          format: "date-time"
+      responses:
+        "200":
+          description: "Number of portfolio items created in the requested date range."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
+  /service-providers/favorites/count/by-creation-period:
+    get:
+      tags:
+      - "ServiceProvider"
+      summary: "Count favorites added over time"
+      operationId: "getFavoriteAdditionCountsOverTime"
+      security:
+      - oAuth:
+        - "service-provider:read:all"
+      parameters:
+      - name: "from"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          format: "date-time"
+      - name: "to"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          format: "date-time"
+      responses:
+        "200":
+          description: "Number of favorites created in the requested date range."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
   /me/service-provider/application-status:
     get:
       tags:
@@ -291,7 +471,8 @@ paths:
         \ City). Only APPROVED providers are returned. When serviceTypeId, cityId,\
         \ districtId and quarterId are omitted, every APPROVED provider is returned,\
         \ paginated. page defaults to 0 and limit defaults to 20. Phone number and\
-        \ email are omitted from public search and detail responses."
+        \ email are omitted from search results and shown on public details only to\
+        \ authenticated existing provider clients. CNI documents are never returned."
       operationId: "searchServiceProviders"
       parameters:
       - name: "serviceTypeId"
@@ -346,8 +527,9 @@ paths:
       tags:
       - "ServiceProvider"
       summary: "Get Service Provider By Id"
-      description: "Returns the public profile without the provider's phone number\
-        \ or the user's email. Public endpoints do not return contact details."
+      description: "Returns the public profile without contact details for anonymous\
+        \ users. An authenticated existing provider client can see the provider phone\
+        \ number and email. CNI documents are never returned."
       operationId: "GetServiceProviderById"
       parameters:
       - name: "serviceProviderId"
@@ -1560,3 +1742,11 @@ components:
         newId:
           type: "string"
           format: "uuid"
+    CountResponse:
+      type: "object"
+      required:
+      - "numberOfElement"
+      properties:
+        numberOfElement:
+          type: "integer"
+          format: "int64"

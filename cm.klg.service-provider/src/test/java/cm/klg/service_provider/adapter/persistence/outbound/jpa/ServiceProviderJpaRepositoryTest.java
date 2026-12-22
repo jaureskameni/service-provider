@@ -90,6 +90,7 @@ class ServiceProviderJpaRepositoryTest {
             districtId.value(),
             quarterId.value(),
             "APPROVED",
+            null,
             pageable))
         .thenReturn(new PageImpl<>(List.of()));
 
@@ -101,6 +102,7 @@ class ServiceProviderJpaRepositoryTest {
             districtId,
             quarterId,
             ServiceProviderStatus.APPROVED,
+            null,
             pagination);
 
     // Then
@@ -112,6 +114,7 @@ class ServiceProviderJpaRepositoryTest {
             districtId.value(),
             quarterId.value(),
             "APPROVED",
+            null,
             pageable);
   }
 
@@ -121,16 +124,16 @@ class ServiceProviderJpaRepositoryTest {
     var pageable = PageRequest.of(0, 20);
 
     when(serviceProviderSpringRepository.searchIdsByLocationAndStatus(
-            null, null, null, null, "APPROVED", pageable))
+            null, null, null, null, "APPROVED", null, pageable))
         .thenReturn(new PageImpl<>(List.of()));
 
     var result =
         objectUnderTest.searchByLocationAndStatus(
-            null, null, null, null, ServiceProviderStatus.APPROVED, pagination);
+            null, null, null, null, ServiceProviderStatus.APPROVED, null, pagination);
 
     assertThat(result.total()).isZero();
     verify(serviceProviderSpringRepository)
-        .searchIdsByLocationAndStatus(null, null, null, null, "APPROVED", pageable);
+        .searchIdsByLocationAndStatus(null, null, null, null, "APPROVED", null, pageable);
   }
 
   @Test

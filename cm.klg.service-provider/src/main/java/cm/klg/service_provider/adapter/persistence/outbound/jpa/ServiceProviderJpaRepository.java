@@ -17,6 +17,7 @@ import cm.klg.service_provider.domain.UserId;
 import cm.klg.service_provider.domain.common.PageData;
 import cm.klg.service_provider.domain.common.PaginationFetchRequest;
 import cm.klg.service_provider.domain.service_provider.InvalidServiceProviderStatusException;
+import cm.klg.service_provider.domain.service_provider.ProfileImageReviewStatus;
 import cm.klg.service_provider.domain.service_provider.ServiceProvider;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderAlreadyExistsException;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
@@ -28,6 +29,9 @@ import cm.klg.service_provider.domain.service_provider.UserCityId;
 import cm.klg.service_provider.domain.service_provider.UserDistrictId;
 import cm.klg.service_provider.domain.service_provider.UserQuarterId;
 import cm.klg.service_provider.domain.service_type.ServiceTypeId;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +50,8 @@ public record ServiceProviderJpaRepository(
     ServiceProviderSpringRepository serviceProviderSpringRepository,
     UserSpringRepository userSpringRepository,
     ServiceTypeSpringRepository serviceTypeSpringRepository,
-    JpaMapper jpaMapper)
+    JpaMapper jpaMapper,
+    EntityManager entityManager)
     implements ServiceProviderRepository {
 
   @Override
@@ -160,12 +165,76 @@ public record ServiceProviderJpaRepository(
   }
 
   @Override
+  public long countProfileImageReviewsByStatus(ProfileImageReviewStatus status) {
+    return serviceProviderSpringRepository.countByProfileImageReviewStatus(status.name());
+  }
+
+  @Override
+  public long countProvidersInCity(UserCityId cityId) {
+    return countNative(
+        "SELECT COUNT(*) FROM t_service_provider WHERE c_city = :value", cityId.value());
+  }
+
+  @Override
+  public long countProvidersInDistrict(UserDistrictId districtId) {
+    return countNative(
+        "SELECT COUNT(*) FROM t_service_provider WHERE c_district = :value", districtId.value());
+  }
+
+  @Override
+  public long countProvidersByServiceType(ServiceTypeId serviceTypeId) {
+    return countNative(
+        "SELECT COUNT(DISTINCT us.c_service_provider_id) FROM t_user_service us"
+            + " JOIN t_service_provider sp ON sp.c_id = us.c_service_provider_id"
+            + " WHERE us.c_service_type_id = :value",
+        serviceTypeId.value());
+  }
+
+  @Override
+  public long countProvidersByCreationPeriod(
+      @Nullable LocalDateTime from, @Nullable LocalDateTime to) {
+    return countByCreationPeriod("t_service_provider", from, to);
+  }
+
+  @Override
+  public long countPortfolioItemsByCreationPeriod(
+      @Nullable LocalDateTime from, @Nullable LocalDateTime to) {
+    return countByCreationPeriod("t_portfolio_item", from, to);
+  }
+
+  @Override
+  public long countFavoritesByCreationPeriod(
+      @Nullable LocalDateTime from, @Nullable LocalDateTime to) {
+    return countByCreationPeriod("t_favorite_provider", from, to);
+  }
+
+  private long countByCreationPeriod(
+      String table, @Nullable LocalDateTime from, @Nullable LocalDateTime to) {
+    Query query =
+        entityManager.createNativeQuery(
+            "SELECT COUNT(*) FROM "
+                + table
+                + " WHERE (:fromDate IS NULL OR c_created_at >= :fromDate)"
+                + " AND (:toDate IS NULL OR c_created_at < :toDate)");
+    query.setParameter("fromDate", from);
+    query.setParameter("toDate", to);
+    return ((Number) query.getSingleResult()).longValue();
+  }
+
+  private long countNative(String sql, Object value) {
+    Query query = entityManager.createNativeQuery(sql);
+    query.setParameter("value", value);
+    return ((Number) query.getSingleResult()).longValue();
+  }
+
+  @Override
   public PageData<ServiceProviderView1> searchByLocationAndStatus(
       @Nullable ServiceTypeId serviceTypeId,
       @Nullable UserCityId cityId,
       @Nullable UserDistrictId districtId,
       @Nullable UserQuarterId quarterId,
       @NonNull ServiceProviderStatus status,
+      @Nullable ServiceProviderId excludedProviderId,
       @NonNull PaginationFetchRequest pagination) {
     Pageable pageable = PageRequest.of(pagination.pageIndex(), pagination.limit());
     return toPageData(
@@ -175,6 +244,7 @@ public record ServiceProviderJpaRepository(
             districtId != null ? districtId.value() : null,
             quarterId != null ? quarterId.value() : null,
             status.name(),
+            excludedProviderId != null ? excludedProviderId.value() : null,
             pageable));
   }
 

@@ -7,5 +7,7 @@ import java.util.List;
 public interface ServiceTypeRepository {
   boolean existsById(ServiceTypeId serviceTypeId);
 
+  boolean existsActiveById(ServiceTypeId serviceTypeId);
+
   List<ServiceTypeView> loadAllAsView();
 }

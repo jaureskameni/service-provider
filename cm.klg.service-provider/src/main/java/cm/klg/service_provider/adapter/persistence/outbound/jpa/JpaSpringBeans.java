@@ -5,6 +5,7 @@ import cm.klg.service_provider.application.outbound.ProviderClientRepository;
 import cm.klg.service_provider.application.outbound.ServiceProviderRepository;
 import cm.klg.service_provider.application.outbound.ServiceTypeRepository;
 import cm.klg.service_provider.application.outbound.UserRepository;
+import jakarta.persistence.EntityManager;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,12 +30,14 @@ public class JpaSpringBeans {
       ServiceProviderSpringRepository serviceProviderSpringRepository,
       UserSpringRepository userSpringRepository,
       ServiceTypeSpringRepository serviceTypeSpringRepository,
-      JpaMapper jpaMapper) {
+      JpaMapper jpaMapper,
+      EntityManager entityManager) {
     return new ServiceProviderJpaRepository(
         serviceProviderSpringRepository,
         userSpringRepository,
         serviceTypeSpringRepository,
-        jpaMapper);
+        jpaMapper,
+        entityManager);
   }
 
   @Bean

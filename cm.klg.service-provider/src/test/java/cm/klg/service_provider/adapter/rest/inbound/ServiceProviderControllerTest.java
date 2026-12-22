@@ -54,6 +54,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.BDDMockito;
@@ -86,6 +87,19 @@ class ServiceProviderControllerTest {
   @Mock private GetProviderServicesUseCase getProviderServicesUseCase;
 
   @InjectMocks private ServiceProviderController objectUnderTest;
+
+  @AfterEach
+  void clearSecurityContext() {
+    SecurityContextHolder.clearContext();
+  }
+
+  private void setCurrentUser(UUID userId) {
+    var jwtAuth = mock(JwtAuthenticationToken.class);
+    Map<String, Object> attributes = new HashMap<>();
+    attributes.put(JwtClaimNames.SUB, userId.toString());
+    when(jwtAuth.getTokenAttributes()).thenReturn(attributes);
+    SecurityContextHolder.getContext().setAuthentication(jwtAuth);
+  }
 
   @Test
   void becomeServiceProvider_shouldReturnCreated_whenSuccessful() {
@@ -129,6 +143,8 @@ class ServiceProviderControllerTest {
   @Test
   void searchServiceProviders_shouldReturnOkWithPrioritizedProviders_whenMandatoryFieldsProvided() {
     // Given
+    UUID currentUserId = UUID.randomUUID();
+    setCurrentUser(currentUserId);
     UUID serviceTypeId = UUID.randomUUID();
     UUID cityId = UUID.randomUUID();
     UUID districtId = UUID.randomUUID();
@@ -146,13 +162,14 @@ class ServiceProviderControllerTest {
             new UserDistrictId(districtId),
             new UserQuarterId(quarterId),
             ServiceProviderStatus.APPROVED,
+            UserId.from(currentUserId),
             10,
             0);
 
     when(useCaseExecutor.executeQuery(any()))
         .thenAnswer(invocation -> invocation.<Supplier<?>>getArgument(0).get());
     when(restMapper.toSearchServiceProviderCommand(
-            serviceTypeId, cityId, districtId, quarterId, 0, 10))
+            serviceTypeId, cityId, districtId, quarterId, 0, 10, currentUserId))
         .thenReturn(command);
     when(searchServiceProviderUseCase.execute(command)).thenReturn(useCaseResponse);
     when(restMapper.toServiceProviderPaginateDTO(useCaseResponse)).thenReturn(paginateDTO);
@@ -181,21 +198,31 @@ class ServiceProviderControllerTest {
     assertThat(result.getCount()).isEqualTo(1);
     assertThat(result.getServiceProvider()).hasSize(1);
     verify(restMapper)
-        .toSearchServiceProviderCommand(serviceTypeId, cityId, districtId, quarterId, 0, 10);
+        .toSearchServiceProviderCommand(
+            serviceTypeId, cityId, districtId, quarterId, 0, 10, currentUserId);
     verify(searchServiceProviderUseCase).execute(command);
   }
 
   @Test
   void searchServiceProviders_shouldReturnPaginatedProviders_whenQueryIsEmpty() {
+    UUID currentUserId = UUID.randomUUID();
+    setCurrentUser(currentUserId);
     var useCaseResponse = new SearchServiceProviderUseCase.Response(2L, List.of());
     var paginateDTO = new ServiceProviderPaginateDTO().count(2L).serviceProvider(List.of());
     var command =
         new SearchServiceProviderUseCase.Command(
-            null, null, null, null, ServiceProviderStatus.APPROVED, 20, 0);
+            null,
+            null,
+            null,
+            null,
+            ServiceProviderStatus.APPROVED,
+            UserId.from(currentUserId),
+            20,
+            0);
 
     when(useCaseExecutor.executeQuery(any()))
         .thenAnswer(invocation -> invocation.<Supplier<?>>getArgument(0).get());
-    when(restMapper.toSearchServiceProviderCommand(null, null, null, null, 0, 20))
+    when(restMapper.toSearchServiceProviderCommand(null, null, null, null, 0, 20, currentUserId))
         .thenReturn(command);
     when(searchServiceProviderUseCase.execute(command)).thenReturn(useCaseResponse);
     when(restMapper.toServiceProviderPaginateDTO(useCaseResponse)).thenReturn(paginateDTO);
@@ -214,7 +241,7 @@ class ServiceProviderControllerTest {
         // spotless:on
 
     assertThat(result.getCount()).isEqualTo(2);
-    verify(restMapper).toSearchServiceProviderCommand(null, null, null, null, 0, 20);
+    verify(restMapper).toSearchServiceProviderCommand(null, null, null, null, 0, 20, currentUserId);
     verify(searchServiceProviderUseCase).execute(command);
   }
 
@@ -363,6 +390,12 @@ class ServiceProviderControllerTest {
     // Given
     UUID spId = UUID.randomUUID();
     UUID userId = UUID.randomUUID();
+    UUID clientId = UUID.randomUUID();
+    var jwtAuth = mock(JwtAuthenticationToken.class);
+    Map<String, Object> attrs = new HashMap<>();
+    attrs.put(JwtClaimNames.SUB, clientId.toString());
+    when(jwtAuth.getTokenAttributes()).thenReturn(attrs);
+    SecurityContextHolder.getContext().setAuthentication(jwtAuth);
     var view =
         new ServiceProviderView2(
             spId,
@@ -409,6 +442,7 @@ class ServiceProviderControllerTest {
 
     // Then
     assertThat(result.getId()).isEqualTo(spId);
+    verify(restMapper).toGetServiceProviderByIdCommand(spId, clientId);
     verify(getServiceProviderByIdUseCase).execute(any());
     verify(restMapper).toServiceProviderPublicProfileDTO(useCaseResponse);
   }

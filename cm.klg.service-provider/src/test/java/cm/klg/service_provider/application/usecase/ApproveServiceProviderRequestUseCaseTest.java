@@ -19,8 +19,11 @@ import cm.klg.service_provider.domain.service_provider.ServiceProviderId;
 import cm.klg.service_provider.domain.service_provider.ServiceProviderStatus;
 import cm.klg.service_provider.domain.service_provider.UserCityId;
 import cm.klg.service_provider.domain.service_provider.UserDistrictId;
+import cm.klg.service_provider.domain.service_provider.UserDocument;
 import cm.klg.service_provider.domain.service_provider.UserQuarterId;
+import cm.klg.service_provider.domain.service_provider.YearOfExperience;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderApprovedEvent;
+import cm.klg.service_provider.domain.service_type.ServiceTypeId;
 import cm.klg.service_provider.domain.user.User;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -58,6 +61,9 @@ class ApproveServiceProviderRequestUseCaseTest {
                 CniRectoMediaId.from(UUID.randomUUID()), CniVersoMediaId.from(UUID.randomUUID())),
             ProfileImageMediaId.from(UUID.randomUUID()),
             new ArrayList<>());
+    ServiceTypeId serviceTypeId = new ServiceTypeId(UUID.randomUUID());
+    serviceProvider.addUserService(
+        serviceTypeId, new YearOfExperience(3), new UserDocument(UUID.randomUUID()));
 
     User user = org.mockito.Mockito.mock(User.class);
 
@@ -78,5 +84,8 @@ class ApproveServiceProviderRequestUseCaseTest {
     assertThat(eventCaptor.getValue().userId()).isEqualTo(providerUserId);
     assertThat(eventCaptor.getValue().approvedBy()).isEqualTo(adminId);
     assertThat(eventCaptor.getValue().approvedAt()).isNotNull();
+    assertThat(eventCaptor.getValue().serviceTypes())
+        .containsExactly(
+            new ServiceProviderApprovedEvent.ServiceProviderServiceType(serviceTypeId, true));
   }
 }

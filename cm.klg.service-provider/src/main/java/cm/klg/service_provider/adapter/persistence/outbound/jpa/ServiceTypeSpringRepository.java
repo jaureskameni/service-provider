@@ -5,4 +5,6 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ServiceTypeSpringRepository
-    extends JpaRepository<@NonNull ServiceTypeJpa, @NonNull UUID> {}
+    extends JpaRepository<@NonNull ServiceTypeJpa, @NonNull UUID> {
+  boolean existsByIdAndIsActiveTrue(UUID id);
+}

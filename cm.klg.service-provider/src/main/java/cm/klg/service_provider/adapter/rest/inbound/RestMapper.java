@@ -329,12 +329,25 @@ public interface RestMapper {
       UUID quarterId,
       Integer page,
       Integer limit) {
+    return toSearchServiceProviderCommand(
+        serviceTypeId, cityId, districtId, quarterId, page, limit, null);
+  }
+
+  default SearchServiceProviderUseCase.Command toSearchServiceProviderCommand(
+      UUID serviceTypeId,
+      UUID cityId,
+      UUID districtId,
+      UUID quarterId,
+      Integer page,
+      Integer limit,
+      @Nullable UUID currentUserId) {
     return new SearchServiceProviderUseCase.Command(
         serviceTypeId != null ? new ServiceTypeId(serviceTypeId) : null,
         cityId != null ? new UserCityId(cityId) : null,
         districtId != null ? new UserDistrictId(districtId) : null,
         quarterId != null ? new UserQuarterId(quarterId) : null,
         ServiceProviderStatus.APPROVED, // Default search status
+        currentUserId != null ? UserId.from(currentUserId) : null,
         Optional.ofNullable(limit).orElse(20),
         Optional.ofNullable(page).orElse(0));
   }
@@ -491,9 +504,10 @@ public interface RestMapper {
   }
 
   default GetServiceProviderByIdUseCase.Command toGetServiceProviderByIdCommand(
-      UUID serviceProviderId) {
+      UUID serviceProviderId, @Nullable UUID currentUserId) {
     return new GetServiceProviderByIdUseCase.Command(
-        ServiceProviderId.from(serviceProviderId), null);
+        ServiceProviderId.from(serviceProviderId),
+        currentUserId != null ? UserId.from(currentUserId) : null);
   }
 
   default ServiceProviderPublicProfileDTO toServiceProviderPublicProfileDTO(Response result) {
@@ -501,15 +515,15 @@ public interface RestMapper {
     return new ServiceProviderPublicProfileDTO()
         .id(v.id())
         .userId(v.userId())
-        .user(toUserProfileDTO(v.user(), false))
+        .user(toUserProfileDTO(v.user(), result.isClient()))
         .city(v.cityId())
         .district(v.districtId())
         .quarter(v.quarterId())
         .about(v.about())
         .createdAt(v.createdAt())
         .updatedAt(v.updatedAt())
-        .phoneNumber(null)
-        .userIsProviderClient(false)
+        .phoneNumber(result.isClient() ? toPhoneNumberDTO(v.phoneNumber()) : null)
+        .userIsProviderClient(result.isClient())
         .userHasFavorited(result.isFavorite())
         .profileImageId(v.profileImageId())
         .userServices(v.services().stream().map(this::toUserServiceDTO).toList())

@@ -5,6 +5,7 @@ import cm.klg.service_provider.domain.service_provider.event.ServiceProviderBann
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageApprovedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderProfileImageRejectedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderRejectedEvent;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderServiceAddedEvent;
 import cm.klg.service_provider.domain.service_provider.event.ServiceProviderUnbannedEvent;
 
 public interface DomainEventPublisher {
@@ -19,4 +20,6 @@ public interface DomainEventPublisher {
   void serviceProviderProfileImageApprovedEvent(ServiceProviderProfileImageApprovedEvent event);
 
   void serviceProviderProfileImageRejectedEvent(ServiceProviderProfileImageRejectedEvent event);
+
+  void serviceProviderServiceAddedEvent(ServiceProviderServiceAddedEvent event);
 }

@@ -89,6 +89,14 @@ public class SecurityConfig {
                     .authenticated()
                     .requestMatchers(HttpMethod.GET, "/service-providers")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/service-providers/count/**",
+                        "/service-providers/request/count/**",
+                        "/service-providers/profile-image-review/count/**",
+                        "/service-providers/portfolio-items/count/**",
+                        "/service-providers/favorites/count/**")
+                    .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
                     .requestMatchers(HttpMethod.GET, "/service-providers/request")
                     .hasAuthority(Scopes.SERVICE_PROVIDER_READ_ALL)
                     .requestMatchers(

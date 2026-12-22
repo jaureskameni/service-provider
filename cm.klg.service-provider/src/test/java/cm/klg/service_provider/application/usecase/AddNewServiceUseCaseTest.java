@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import cm.klg.service_provider.application.outbound.DomainEventPublisher;
 import cm.klg.service_provider.application.outbound.ServiceProviderRepository;
 import cm.klg.service_provider.application.outbound.ServiceTypeRepository;
 import cm.klg.service_provider.domain.PhoneNumber;
@@ -21,6 +22,7 @@ import cm.klg.service_provider.domain.service_provider.UserDistrictId;
 import cm.klg.service_provider.domain.service_provider.UserDocument;
 import cm.klg.service_provider.domain.service_provider.UserQuarterId;
 import cm.klg.service_provider.domain.service_provider.YearOfExperience;
+import cm.klg.service_provider.domain.service_provider.event.ServiceProviderServiceAddedEvent;
 import cm.klg.service_provider.domain.service_type.ServiceTypeId;
 import cm.klg.service_provider.domain.service_type.ServiceTypeNotFoundException;
 import java.util.ArrayList;
@@ -36,6 +38,7 @@ class AddNewServiceUseCaseTest {
 
   @Mock private ServiceProviderRepository serviceProviderRepository;
   @Mock private ServiceTypeRepository serviceTypeRepository;
+  @Mock private DomainEventPublisher domainEventPublisher;
   @InjectMocks private AddNewServiceUseCase objectUnderTest;
 
   @Test
@@ -66,7 +69,7 @@ class AddNewServiceUseCaseTest {
     serviceProvider.approve(UserId.from(UUID.randomUUID()));
 
     when(serviceProviderRepository.loadByUserId(userId)).thenReturn(serviceProvider);
-    when(serviceTypeRepository.existsById(serviceTypeId)).thenReturn(true);
+    when(serviceTypeRepository.existsActiveById(serviceTypeId)).thenReturn(true);
 
     // When
     objectUnderTest.execute(command);
@@ -79,8 +82,15 @@ class AddNewServiceUseCaseTest {
         .isEqualTo(yearOfExperience);
     assertThat(serviceProvider.getUserServices().get(0).getUserDocument()).isEqualTo(userDocument);
     verify(serviceProviderRepository).loadByUserId(userId);
-    verify(serviceTypeRepository).existsById(serviceTypeId);
+    verify(serviceTypeRepository).existsActiveById(serviceTypeId);
     verify(serviceProviderRepository).update(serviceProvider);
+    var eventCaptor = org.mockito.ArgumentCaptor.forClass(ServiceProviderServiceAddedEvent.class);
+    verify(domainEventPublisher).serviceProviderServiceAddedEvent(eventCaptor.capture());
+    assertThat(eventCaptor.getValue().serviceProviderId()).isEqualTo(serviceProvider.getId());
+    assertThat(eventCaptor.getValue().serviceTypeId()).isEqualTo(serviceTypeId);
+    assertThat(eventCaptor.getValue().isActive()).isTrue();
+    assertThat(eventCaptor.getValue().addedAt())
+        .isEqualTo(serviceProvider.getUserServices().getFirst().getCreatedAt().value());
   }
 
   @Test
@@ -93,11 +103,12 @@ class AddNewServiceUseCaseTest {
             serviceTypeId,
             new YearOfExperience(5),
             new UserDocument(UUID.randomUUID()));
-    when(serviceTypeRepository.existsById(serviceTypeId)).thenReturn(false);
+    when(serviceTypeRepository.existsActiveById(serviceTypeId)).thenReturn(false);
 
     // When & Then
     assertThatThrownBy(() -> objectUnderTest.execute(command))
         .isInstanceOf(ServiceTypeNotFoundException.class);
+    verify(serviceTypeRepository).existsActiveById(serviceTypeId);
     verify(serviceProviderRepository, never()).loadByUserId(command.userId());
   }
 }

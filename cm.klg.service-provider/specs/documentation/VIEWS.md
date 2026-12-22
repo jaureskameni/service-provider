@@ -5,6 +5,17 @@ d'utilisation et les adaptateurs REST. Elles regroupent les données utiles à
 une opération donnée. `UUID` désigne un identifiant; les champs préfixés par
 `Nullable` peuvent être absents (`null`).
 
+## Vue des comptages
+
+### `CountResponse`
+
+Réponse commune aux comptages administratifs. Elle contient le total du nombre
+d'éléments correspondant aux filtres de la requête.
+
+| Champ       | Type                 | Signification                                  |
+|-------------|----------------------|------------------------------------------------|
+| `numberOfElement` | `long` | Nombre d'éléments correspondant aux filtres |
+
 ## Vues du prestataire
 
 ### `ServiceProviderView1`
