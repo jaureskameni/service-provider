@@ -586,7 +586,9 @@ public interface JpaMapper {
             : ProfileImageReviewStatus.NONE,
         serviceProviderJpa.getCreatedAt(),
         serviceProviderJpa.getUpdatedAt(),
-        toIdentityVerificationView(serviceProviderJpa.getIdentityVerification()));
+        serviceProviderJpa.getIdentityVerification() != null
+            ? toIdentityVerificationView(serviceProviderJpa.getIdentityVerification())
+            : null);
   }
 
   default ServiceProviderViews.ServiceProviderView3 toServiceProviderView3(
