@@ -1585,6 +1585,14 @@ components:
         profileImageId:
           type: "string"
           format: "uuid"
+        cniRectoId:
+          type: "string"
+          format: "uuid"
+          description: "Identifier of the submitted front side of the identity card."
+        cniVersoId:
+          type: "string"
+          format: "uuid"
+          description: "Identifier of the submitted back side of the identity card."
         status:
           $ref: "#/components/schemas/ServiceProviderStatus"
     UserService:

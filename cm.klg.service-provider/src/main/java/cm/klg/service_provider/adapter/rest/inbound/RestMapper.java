@@ -427,6 +427,14 @@ public interface RestMapper {
         .updatedAt(provider.updatedAt())
         .phoneNumber(toPhoneNumberDTO(provider.phoneNumber()))
         .profileImageId(provider.profileImageId())
+        .cniRectoId(
+            provider.identityVerification() != null
+                ? provider.identityVerification().cniRectoId()
+                : null)
+        .cniVersoId(
+            provider.identityVerification() != null
+                ? provider.identityVerification().cniVersoId()
+                : null)
         .status(ServiceProviderStatusDTO.fromValue(provider.status()));
   }
 
